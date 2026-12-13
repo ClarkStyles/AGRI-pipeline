@@ -19,7 +19,7 @@ pip install -r requirements.txt
 
 ## Folders and input format
 
-Place consolidated or district CSV files in `data/raw/`, or pass an existing directory with `--input`. The current workspace's Assam potato files are in `raw data/AGMARKET/`. The pipeline reads every CSV recursively and identifies commodity labels from the source rows. It accepts common header variants such as `Arrival_Date`/`Date`, `Min_Price`/`Minimum Price`, and `Market`/`Market Name`. Required fields are arrival date, district, market, commodity, variety, and minimum, maximum, and modal prices. Optional state, source record ID, and source unit are retained when present. Input rows with missing data are not silently discarded.
+Place consolidated or district CSV files in `data/raw/`, or pass an existing directory with `--input`. The current Assam Potato run uses `raw data/AGMARKET/`; this is a separate directory from `data/raw/`. The pipeline reads every CSV recursively under the directory passed to `--input` and identifies commodity labels from source rows. It accepts common header variants such as `Arrival_Date`/`Date`, `Min_Price`/`Minimum Price`, and `Market`/`Market Name`. Required fields are arrival date, district, market, commodity, variety, and minimum, maximum, and modal prices. Optional state, source record ID, and source unit are retained when present. Input rows with missing data are not silently discarded.
 
 AGMARKNET files in the current input directory use the same report format, and the report/download metadata confirms prices are in INR/quintal. This verified shared unit is recorded in `config/settings.yaml` under `unit_configuration`. The standard unit is also INR/quintal with factor `1`, so prices are retained without numeric conversion. For another source report, configure its shared source unit and target unit only after checking the report metadata. A verified shared conversion is applied uniformly to applicable rows; individual prices are never used to infer or change units. The quality workbook records the unit assumption, evidence, and verification status on `Unit_Assumption` and `Executive_Summary`.
 
@@ -59,12 +59,16 @@ python main.py --input "raw data/AGMARKET" --commodity Potato --mode full
 python main.py --input "raw data/AGMARKET" --commodity Potato --mode incremental
 python main.py --input "raw data/AGMARKET" --district Kamrup --commodity Potato --mode incremental
 python main.py --input "raw data/AGMARKET" --commodity Onion --mode incremental
+python main.py --input "data/raw" --mode full
 python main.py --report-only
 python main.py --resolve-conflicts
+python -m pytest -q
 pytest
 ```
 
 `--mode incremental` is the default. It skips byte-identical files already processed for the requested commodity scope, processes new or modified files and missing commodity scopes, and reconciles records against the master. A run without `--commodity` processes all commodity rows in each selected file. `--commodity Onion` maintains Onion's ingestion scope independently; `--commodity Potato` does not mark Onion rows in a mixed file as processed. `--mode full` processes all rows in each selected file and carries forward master observations whose contributing source is no longer available. A commodity-scoped full run preserves other commodities already in the consolidated master. `--report-only` regenerates reports from the current consolidated master, with the legacy master as a fallback.
+
+The command `python main.py --input "raw data/AGMARKET" --mode full` reads only `raw data/AGMARKET/`; removing a row from `data/raw/` does not change that run. The active AGMARKET input still contains the Kamrup Potato record on CSV row 458 (`23-03-2018`, min 950, max 0, modal 1000) in `potato 2012 - 2026 kamrup.csv`, so it appears in `data/rejected/invalid_records.csv`. To exclude it from a run, remove or correct it in the directory supplied to `--input`, or run full mode against the cleaned `data/raw/` directory instead.
 
 ### Conflict review and resolution
 
@@ -90,4 +94,4 @@ Every managed execution generates a unique UTC run ID and archives replaced file
 
 ## Limitations
 
-The supplied Assam district CSVs contain large price-scale differences and a logically invalid Kamrup observation. Values are preserved for review; scale checks do not automatically correct them. CSV columns do not carry unit labels, so the verified report-level INR/quintal metadata is recorded separately in the master and quality report. Header discovery is alias-based rather than a general fuzzy parser. Reporting gaps are descriptive only. Full mode retains historical master rows whose contributing source file is unavailable; mapping changes to those carried-forward rows require re-ingestion of their source data.
+The supplied Assam district CSVs contain large price-scale differences and the invalid Kamrup observation identified above. Values are preserved for review; scale checks do not automatically correct them. CSV columns do not carry unit labels, so the verified report-level INR/quintal metadata is recorded separately in the master and quality report. Header discovery is alias-based rather than a general fuzzy parser. Reporting gaps are descriptive only. Full mode retains historical master rows whose contributing source file is unavailable; mapping changes to those carried-forward rows require re-ingestion of their source data.

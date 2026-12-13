@@ -51,7 +51,7 @@ def test_full_rebuild_refreshes_manifest_and_incremental_repeat_is_stable(tmp_pa
     assert row.successfully_processed_rows == 3
     assert row.invalid_rows == 1
     assert row.needs_review_rows == 3
-    assert row.exact_duplicate_rows == 2
+    assert row.exact_duplicate_rows == 3
     assert row.conflicting_rows == 1
     assert rebuilt["invalid_record_count"] == int(row.invalid_rows)
     assert rebuilt["needs_review_record_count"] == int(row.needs_review_rows)

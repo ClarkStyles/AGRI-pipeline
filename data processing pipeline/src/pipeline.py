@@ -206,41 +206,35 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
             old_master.loc[unknown, "unit_conversion_status"] = "VERIFIED_SOURCE_UNIT_RETAINED"
             old_master.loc[unknown, "unit_assumption_status"] = "VERIFIED_COMMON_SOURCE_UNIT"
     original_master_count = len(old_master)
+    before = original_master_count
+    incoming, file_summary = ingest_paths(process_files, settings, run_id, commodity, district)
     if mode == "full" and not old_master.empty:
-        current_hashes = set(inventory.file_hash.astype(str))
         current_names = set(inventory.source_filename.astype(str))
+        current_paths = {str(Path(path).resolve()) for path in inventory.source_path.astype(str)}
+        incoming_keys = set(incoming.apply(observation_key, axis=1).dropna().astype(str)) if not incoming.empty else set()
         source_by_id = {str(record_id): group for record_id, group in old_sources.groupby("record_id", dropna=False)} if not old_sources.empty else {}
-        decision_by_id = {}
-        for frame in (prior_resolutions, old_conflicts):
-            if not frame.empty and "conflict_id" in frame and "resolution_status" in frame:
-                for _, decision in frame.iterrows():
-                    status = str(decision.get("resolution_status", "") or "")
-                    if status and status != "Pending":
-                        decision_by_id[str(decision.conflict_id)] = status
-        preserve_existing_ids = set()
-        if not old_conflicts.empty and "record_id" in old_conflicts:
-            for _, conflict in old_conflicts.iterrows():
-                status = decision_by_id.get(str(conflict.get("conflict_id")), str(conflict.get("resolution_status", "Pending")))
-                if status in {"", "Pending", "Verified Existing", "Both Valid", "Invalid Incoming"}:
-                    preserve_existing_ids.add(str(conflict.get("record_id")))
         keep_rows = []
         for _, prior in old_master.iterrows():
             if commodity and normalize_label(prior.get("commodity", "")) != normalize_label(commodity):
                 keep_rows.append(True)
                 continue
-            if str(prior.get("record_id")) in preserve_existing_ids:
+            if district and normalize_label(prior.get("district", "")) != normalize_label(district):
+                keep_rows.append(True)
+                continue
+            # Keep a matching prior key long enough to reconcile exact matches and
+            # price conflicts. Drop obsolete keys from present source files; they
+            # remain in the archived master/provenance history.
+            key = observation_key(prior)
+            if key and key in incoming_keys:
                 keep_rows.append(True)
                 continue
             links = source_by_id.get(str(prior.get("record_id")))
             if links is not None and not links.empty:
-                # Rebuild from source files currently available; carry forward observations
-                # whose source is absent or has changed so disappearance cannot erase history.
-                keep_rows.append(not links.source_file_hash.astype(str).isin(current_hashes).any())
+                linked_paths = {str(Path(path).resolve()) for path in links.source_path.dropna().astype(str) if str(path).strip()}
+                keep_rows.append(not bool(linked_paths & current_paths))
             else:
                 keep_rows.append(str(prior.get("source_file", "")) not in current_names)
         old_master = old_master.loc[keep_rows].copy()
-    before = original_master_count
-    incoming, file_summary = ingest_paths(process_files, settings, run_id, commodity, district)
     # A byte-identical alias is skipped for parsing, but gets explicit provenance aliases
     # for source rows already associated with the same content hash.
     alias_sources = old_sources.copy()
@@ -264,8 +258,8 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
         invalid = sorted(set(supplied) - RESOLUTION_STATUSES - {""})
         if invalid:
             raise ValueError(f"Unsupported conflict resolution status values: {invalid}")
-    # A full rebuild starts from available input and carries forward prior keys so a missing
-    # source file cannot silently erase history. Incremental mode starts from the same baseline.
+    # Full mode reconciles current input against matching prior keys, while keys
+    # absent from current source files were filtered above and remain in archives.
     reconciled = prepare_conflicts(old_master, incoming, alias_sources, run_id, resolution_inputs)
     master = reconciled["master"]
     classified_count = sum(len(reconciled[name]) for name in ("new", "exact", "conflicts", "potential"))
@@ -278,7 +272,17 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
         keys = master.apply(observation_key, axis=1)
         if keys.dropna().duplicated().any():
             raise ValueError("Staged master contains duplicate logical observation keys")
-    conflicts = pd.concat([old_conflicts, reconciled["conflicts"]], ignore_index=True, sort=False)
+    conflicts = (reconciled["conflicts"].copy() if mode == "full"
+                 else pd.concat([old_conflicts, reconciled["conflicts"]], ignore_index=True, sort=False))
+    if conflicts.empty:
+        conflict_columns = list(old_conflicts.columns) if len(old_conflicts.columns) else [
+            "conflict_id", "observation_key", "record_id", "existing_record", "incoming_record",
+            "existing_source", "incoming_source", "existing_modal_price", "incoming_modal_price",
+            "existing_min_price", "incoming_min_price", "existing_max_price", "incoming_max_price",
+            "price_difference", "min_price_difference", "max_price_difference", "conflict_type",
+            "resolution_status", "resolution_notes", "existing_ingestion_timestamp", "incoming_ingestion_timestamp",
+        ]
+        conflicts = pd.DataFrame(columns=conflict_columns)
     if not conflicts.empty:
         conflicts = conflicts.drop_duplicates(subset=["conflict_id"], keep="last")
         conflicts.loc[conflicts.resolution_status.fillna("").eq(""), "resolution_status"] = "Pending"
@@ -303,17 +307,36 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
                                "applied_to_master": decision.resolution_status in {"Verified Incoming", "Invalid Existing"}})
     if audit_rows:
         resolution_audit = pd.concat([resolution_audit, pd.DataFrame(audit_rows)], ignore_index=True, sort=False)
+    resolutions = prior_resolutions.copy()
+    if resolutions.empty and len(resolutions.columns) == 0:
+        resolutions = pd.DataFrame(columns=["conflict_id", "resolution_status", "resolution_notes"])
+    if resolution_audit.empty and len(resolution_audit.columns) == 0:
+        resolution_audit = pd.DataFrame(columns=["run_id", "execution_timestamp", "conflict_id", "resolution_status", "resolution_notes", "applied_to_master"])
+    # Recalculate validation and anomaly results across the complete staged master.
+    # This prevents retained rows from carrying stale statuses from prior runs.
+    if not master.empty:
+        master, _ = validate(master, settings)
+        bad_status = master.validation_status.isna() | ~master.validation_status.isin(["Valid", "Needs Review", "Invalid"])
+        if bad_status.any():
+            raise ValueError("Revalidated master contains an unrecognized validation status")
+    from .anomaly_detection import detect_anomalies
+    anomalies = detect_anomalies(master.copy(), settings) if not master.empty else pd.DataFrame()
+    def add_flag(value: object, flag: str) -> str:
+        text = "" if pd.isna(value) else str(value)
+        flags = list(dict.fromkeys(x for x in text.split(";") if x))
+        if flag not in flags:
+            flags.append(flag)
+        return ";".join(flags)
+    if not anomalies.empty:
+        anomaly_ids = set(anomalies.record_id.dropna().astype(str))
+        anomaly_mask = master.record_id.astype(str).isin(anomaly_ids)
+        master.loc[anomaly_mask & master.validation_status.eq("Valid"), "validation_status"] = "Needs Review"
+        master.loc[anomaly_mask, "validation_flags"] = master.loc[anomaly_mask, "validation_flags"].map(lambda value: add_flag(value, "statistical_anomaly"))
     conflict_ids = set(conflicts.loc[conflicts.resolution_status.eq("Pending"), "record_id"].dropna().astype(str)) if "record_id" in conflicts else set()
     mask = master.record_id.astype(str).isin(conflict_ids) if not master.empty else pd.Series(dtype=bool)
     if mask.any():
         master.loc[mask & master.validation_status.eq("Valid"), "validation_status"] = "Needs Review"
-        def add_conflict_flag(value: object) -> str:
-            text = "" if pd.isna(value) else str(value)
-            flags = list(dict.fromkeys(x for x in text.split(";") if x))
-            if "conflicting_observation_pending" not in flags:
-                flags.append("conflicting_observation_pending")
-            return ";".join(flags)
-        master.loc[mask, "validation_flags"] = master.loc[mask, "validation_flags"].map(add_conflict_flag)
+        master.loc[mask, "validation_flags"] = master.loc[mask, "validation_flags"].map(lambda value: add_flag(value, "conflicting_observation_pending"))
     row_counts = {}
     for _, item in inventory.iterrows():
         try:
@@ -352,6 +375,10 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
         "potential_duplicate_count": len(reconciled["potential"]),
         "invalid_record_count": int(incoming.validation_status.eq("Invalid").sum()) if not incoming.empty else 0,
         "needs_review_record_count": int(incoming.validation_status.eq("Needs Review").sum()) if not incoming.empty else 0,
+        "output_record_count": len(master),
+        "output_valid_record_count": int(master.validation_status.eq("Valid").sum()) if not master.empty else 0,
+        "output_needs_review_record_count": int(master.validation_status.eq("Needs Review").sum()) if not master.empty else 0,
+        "output_invalid_record_count": int(master.validation_status.eq("Invalid").sum()) if not master.empty else 0,
         "master_record_count_before": before, "master_record_count_after": len(master),
         "reconciliation_status": "passed", "config_version": settings.get("config_version")}
     processing_version = str(settings.get("config_version", "unknown"))
@@ -359,7 +386,6 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     manifest_inventory = inventory[inventory.source_path.astype(str).isin(processed_paths)].copy()
     manifest = build_manifest(manifest_inventory, old_manifest, run_id, processing_version, file_statistics)
     history = pd.concat([old_history, pd.DataFrame([{k: now_summary.get(k, "") for k in HISTORY_FIELDS}])], ignore_index=True)
-    resolutions = prior_resolutions.copy()
     if not conflicts.empty:
         decisions = conflicts[["conflict_id", "resolution_status", "resolution_notes"]].drop_duplicates("conflict_id", keep="last")
         if resolutions.empty:
@@ -369,20 +395,28 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     unmapped_market = incoming.loc[incoming.get("market_mapping_status", pd.Series(index=incoming.index, dtype=str)).eq("UNMAPPED"), ["market_original", "district_original"]].drop_duplicates() if not incoming.empty else pd.DataFrame()
     unmapped_variety = incoming.loc[incoming.get("variety_mapping_status", pd.Series(index=incoming.index, dtype=str)).eq("UNMAPPED"), ["variety_original", "commodity_original"]].drop_duplicates() if not incoming.empty else pd.DataFrame()
     unmapped_commodity = incoming.loc[incoming.get("commodity_mapping_status", pd.Series(index=incoming.index, dtype=str)).ne("APPROVED"), ["commodity_original", "commodity_mapping_status"]].drop_duplicates() if not incoming.empty else pd.DataFrame()
-    from .anomaly_detection import detect_anomalies
     report_data = master.copy()
     report_data["arrival_date"] = pd.to_datetime(report_data.get("arrival_date"), errors="coerce")
-    anomalies = detect_anomalies(report_data, settings) if not report_data.empty else pd.DataFrame()
     archive_dir = metadata_dir / "archive" / run_id
     staging = root / "data" / "interim" / f".staging-{run_id}"
     stage_reports = staging / "reports" / "data_quality"
     stage_figures = staging / "reports" / "figures"
     for directory in (stage_reports, stage_figures): directory.mkdir(parents=True, exist_ok=True)
     staged: dict[Path, Path] = {}
+    staged_csv_counts: dict[str, int] = {}
     def write_csv(frame: pd.DataFrame, target: Path) -> None:
         temp = staging / target.relative_to(root)
         temp.parent.mkdir(parents=True, exist_ok=True)
+        if len(frame.columns) == 0:
+            raise ValueError(f"Refusing to stage a headerless CSV: {target}")
         frame.to_csv(temp, index=False)
+        try:
+            check = pd.read_csv(temp, dtype=object, keep_default_na=False)
+        except Exception as exc:
+            raise ValueError(f"Staged CSV cannot be read: {target}") from exc
+        if list(check.columns) != list(frame.columns) or len(check) != len(frame):
+            raise ValueError(f"Staged CSV failed schema/count validation: {target}")
+        staged_csv_counts[str(target)] = len(check)
         staged[temp] = target
     master_export = master.copy()
     master_export["arrival_date"] = pd.to_datetime(master_export.get("arrival_date"), errors="coerce").dt.strftime("%Y-%m-%d")
@@ -406,12 +440,22 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     write_csv(conflicts, conflicts_path)
     write_csv(resolutions, resolution_path)
     write_csv(resolution_audit, resolution_audit_path)
-    write_csv(reconciled["potential"], review_dir / "potential_duplicates.csv")
+    potential_export = reconciled["potential"]
+    if potential_export.empty and len(potential_export.columns) == 0:
+        potential_export = pd.DataFrame(columns=["classification", "record_id", "source_file", "source_path", "source_row_number", "reason", "incoming_record"])
+    write_csv(potential_export, review_dir / "potential_duplicates.csv")
     labels = pd.concat([unmapped_market.assign(label_type="market"), unmapped_variety.assign(label_type="variety"), unmapped_commodity.assign(label_type="commodity")], ignore_index=True, sort=False)
     write_csv(labels, report_dir / "unmapped_labels.csv")
     report_path = generate(report_data, file_summary, pd.concat([reconciled["exact"], reconciled["conflicts"]], ignore_index=True, sort=False), anomalies,
                            unmapped_market, unmapped_variety, stage_reports, stage_figures, settings, run_id,
                            pd.DataFrame([{"run_id": run_id, "mode": mode, "timestamp": timestamp, **now_summary}]), unmapped_c=unmapped_commodity)
+    report_summary_path = stage_reports / "pipeline_summary.json"
+    report_summary = json.loads(report_summary_path.read_text(encoding="utf-8"))
+    if report_summary.get("run_id") != run_id or int(report_summary.get("output_records", -1)) != len(master):
+        raise ValueError("Staged processing summary does not match this run or master record count")
+    with pd.ExcelFile(report_path) as workbook_check:
+        if not workbook_check.sheet_names:
+            raise ValueError("Staged quality report workbook has no sheets")
     legacy_report_paths = _legacy_outputs(settings, root, "report")
     for commodity_key, alias_path in legacy_report_paths.items():
         if report_data.get("commodity", pd.Series(dtype=str)).astype(str).map(normalize_label).eq(commodity_key).any():
@@ -425,6 +469,19 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     # Include all staged report files and figures in the same archive/commit flow.
     for p in stage_reports.iterdir(): staged[p] = report_dir / p.name
     for p in stage_figures.iterdir(): staged[p] = root / "reports" / "figures" / p.name
+    if (now_summary["output_valid_record_count"] + now_summary["output_needs_review_record_count"]
+            + now_summary["output_invalid_record_count"] != now_summary["output_record_count"]):
+        raise ValueError("Master validation-status counts do not reconcile")
+    expected_csv_counts = {
+        str(master_path): len(master),
+        str(rejected_dir / "records_for_review.csv"): now_summary["output_needs_review_record_count"],
+        str(rejected_dir / "invalid_records.csv"): now_summary["output_invalid_record_count"],
+        str(conflicts_path): len(conflicts),
+        str(manifest_path): len(manifest),
+    }
+    for target, expected_count in expected_csv_counts.items():
+        if staged_csv_counts.get(target) != expected_count:
+            raise ValueError(f"Staged output count does not match the latest run: {target}")
     # Preserve old files, then replace atomically one-by-one. Roll back all replacements on failure.
     archive_dir.mkdir(parents=True, exist_ok=True)
     active_staged: dict[Path, Path] = {}
