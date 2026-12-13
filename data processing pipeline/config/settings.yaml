@@ -3,8 +3,15 @@ state: Assam
 commodity_filter: null
 district_filter: null
 unit_policy: >-
-  No commodity-wide unit is assumed. Source units and conversions are determined only
-  by explicit source columns and approved entries in commodity_mapping.csv.
+  AGMARKNET CSVs share one report format. A shared report-level unit and conversion may
+  be applied only after the source report metadata verifies the unit. No price-magnitude
+  inference or record-level unit correction is performed.
+unit_configuration:
+  source_unit: INR/quintal
+  standard_unit: INR/quintal
+  conversion_factor: 1
+  verification_status: verified
+  verification_evidence: "User confirmed the AGMARKNET report/download metadata states INR/quintal (2026-12-14)."
 legacy_commodity_master_files:
   Potato: assam_potato_master.csv
 legacy_commodity_report_files:
@@ -30,4 +37,5 @@ anomaly:
   rolling_window: 7
   rolling_mad_threshold: 6.0
   scale_ratio_threshold: 50.0
+  scale_change_thresholds: [10, 100]
   scale_window: 7

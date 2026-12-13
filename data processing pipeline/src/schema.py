@@ -6,7 +6,7 @@ CANONICAL_COLUMNS = [
     "market_original", "market", "commodity_original", "commodity",
     "variety_original", "variety", "min_price", "max_price", "modal_price",
     "min_price_source", "max_price_source", "modal_price_source", "source_unit_original",
-    "source_unit", "standard_unit", "conversion_factor", "unit_conversion_status",
+    "source_unit", "standard_unit", "conversion_factor", "unit_conversion_status", "unit_assumption_status",
     "commodity_mapping_status", "price_unit", "logical_observation_key",
     "source_file", "source_record_id", "validation_status", "validation_flags",
 ]

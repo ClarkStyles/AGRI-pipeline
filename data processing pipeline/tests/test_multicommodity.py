@@ -3,6 +3,7 @@ import pandas as pd
 
 from src.pipeline import run_managed_pipeline, run_pipeline
 from src.standardization import standardize
+from src.anomaly_detection import detect_anomalies
 
 
 def _project(root: Path) -> Path:
@@ -72,6 +73,33 @@ def test_unapproved_and_unknown_units_are_never_converted(tmp_path):
     assert out.loc[0, "modal_price"] == 150
     assert out.loc[0, "price_unit"] == "UNKNOWN"
     assert out.loc[0, "commodity_mapping_status"] == "UNAPPROVED"
+
+
+def test_verified_shared_unit_conversion_is_uniform_and_preserves_source_values(tmp_path):
+    config = tmp_path / "config"
+    config.mkdir()
+    pd.DataFrame(columns=["original_commodity_name", "standard_commodity_name", "source_unit", "standard_unit", "conversion_factor", "mapping_status", "notes"]).to_csv(config / "commodity_mapping.csv", index=False)
+    pd.DataFrame(columns=["original_market_name", "standard_market_name", "district", "mapping_status", "notes"]).to_csv(config / "market_mapping.csv", index=False)
+    pd.DataFrame(columns=["original_variety_name", "standard_variety_name", "commodity", "mapping_status", "notes"]).to_csv(config / "variety_mapping.csv", index=False)
+    frame = pd.DataFrame({"arrival_date": ["2025-01-01", "2025-01-01"], "district_original": ["D", "D"], "market_original": ["M", "M"], "commodity_original": ["Onion", "Tomato"], "variety_original": ["V", "V"], "min_price": [1000, 2000], "max_price": [3000, 4000], "modal_price": [2000, 3000], "min_price_source": [1000, 2000], "max_price_source": [3000, 4000], "modal_price_source": [2000, 3000], "source_unit_original": ["", ""]})
+    unit_config = {"source_unit": "INR/quintal", "standard_unit": "INR/kg", "conversion_factor": 0.01, "verification_status": "verified"}
+    out, _, _ = standardize(frame, config, unit_config)
+    assert list(out.modal_price) == [20, 30]
+    assert list(out.modal_price_source) == [2000, 3000]
+    assert set(out.source_unit) == {"INR/quintal"}
+    assert set(out.unit_conversion_status) == {"CONVERTED_COMMON_CONFIGURATION"}
+    retained, _, _ = standardize(frame, config, {"source_unit": "INR/quintal", "standard_unit": "INR/quintal", "conversion_factor": 1, "verification_status": "verified"})
+    assert list(retained.modal_price) == [2000, 3000]
+    assert set(retained.unit_conversion_status) == {"VERIFIED_SOURCE_UNIT_RETAINED"}
+
+
+def test_scale_anomalies_flag_10x_and_100x_without_correcting_prices():
+    frame = pd.DataFrame({"record_id": ["a", "b", "c"], "source_file": ["s.csv"] * 3, "arrival_date": pd.to_datetime(["2025-01-01", "2025-01-02", "2025-01-03"]), "district": ["D"] * 3, "market": ["M"] * 3, "commodity": ["Onion"] * 3, "variety": ["V"] * 3, "price_unit": ["INR/quintal"] * 3, "modal_price": [100, 1000, 100000], "modal_price_source": [100, 1000, 100000]})
+    anomalies = detect_anomalies(frame, {"anomaly": {"scale_change_thresholds": [10, 100], "scale_window": 3}})
+    tiers = set(anomalies.detection_method)
+    assert "abrupt_10x_scale_change" in tiers
+    assert "abrupt_100x_scale_change" in tiers
+    assert set(frame.modal_price) == {100, 1000, 100000}
 
 
 def test_file_manifest_tracks_incremental_scopes_per_commodity(tmp_path):

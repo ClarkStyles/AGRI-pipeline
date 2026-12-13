@@ -47,7 +47,7 @@ def _optional_scoped_map(path: Path, original_col: str, standard_col: str, scope
     return result
 
 
-def standardize(frame: pd.DataFrame, config_dir: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def standardize(frame: pd.DataFrame, config_dir: Path, shared_unit_config: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     out = frame.copy()
     for field in ("district", "market", "commodity", "variety"):
         original = f"{field}_original"
@@ -62,7 +62,38 @@ def standardize(frame: pd.DataFrame, config_dir: Path) -> tuple[pd.DataFrame, pd
     out["standard_unit"] = ""
     out["conversion_factor"] = pd.NA
     out["unit_conversion_status"] = "NOT_CONFIGURED"
+    shared = shared_unit_config or {}
+    shared_status = str(shared.get("verification_status", "unconfigured")).strip().casefold()
+    shared_source = str(shared.get("source_unit", "") or "").strip()
+    shared_target = str(shared.get("standard_unit", "") or "").strip()
+    shared_factor = pd.to_numeric(shared.get("conversion_factor", ""), errors="coerce")
+    shared_active = bool(shared_source and shared_target and pd.notna(shared_factor) and shared_status == "verified")
+    out["unit_assumption_status"] = "VERIFIED_COMMON_SOURCE_UNIT" if shared_active else ("UNVERIFIED_COMMON_SOURCE_UNIT" if shared_status == "unverified" else "NO_COMMON_UNIT_CONFIGURED")
+    if pd.notna(shared_factor) and float(shared_factor) <= 0:
+        raise ValueError("Shared unit conversion_factor must be positive")
     for idx, row in out.iterrows():
+        # AGMARKNET report unit is a dataset-level configuration. Never infer it
+        # from an individual price or use commodity mappings to override it.
+        if shared_status in {"verified", "unverified"}:
+            source_unit = row["source_unit_original"] or (shared_source if shared_active else "UNKNOWN")
+            out.at[idx, "source_unit"] = source_unit
+            if shared_active:
+                out.at[idx, "standard_unit"] = shared_target
+                out.at[idx, "conversion_factor"] = float(shared_factor)
+                if row["source_unit_original"] and normalize_label(row["source_unit_original"]) != normalize_label(shared_source):
+                    out.at[idx, "unit_conversion_status"] = "SOURCE_UNIT_MISMATCH"
+                    out.at[idx, "price_unit"] = row["source_unit_original"]
+                    continue
+                same_unit = normalize_label(shared_source) == normalize_label(shared_target) and float(shared_factor) == 1.0
+                if not same_unit:
+                    for price in ("min_price", "max_price", "modal_price"):
+                        out.at[idx, price] = pd.to_numeric(row[price], errors="coerce") * float(shared_factor)
+                out.at[idx, "unit_conversion_status"] = "VERIFIED_SOURCE_UNIT_RETAINED" if same_unit else "CONVERTED_COMMON_CONFIGURATION"
+                out.at[idx, "price_unit"] = shared_target
+            else:
+                out.at[idx, "unit_conversion_status"] = "UNIT_ASSUMPTION_UNVERIFIED" if shared_status == "unverified" else "INSUFFICIENT_UNIT_CONFIGURATION"
+                out.at[idx, "price_unit"] = source_unit
+            continue
         mapping = commodities.get(normalize_label(row["commodity_original"]))
         if not mapping:
             out.at[idx, "price_unit"] = row["source_unit"]

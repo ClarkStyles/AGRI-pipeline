@@ -30,7 +30,7 @@ def detect_anomalies(frame: pd.DataFrame, settings: dict) -> pd.DataFrame:
             if methods:
                 anomalies.append(_anomaly(out.loc[idx], "modal_price_statistical_outlier", "+".join(methods), "medium", "Verify against original AGMARKNET record and neighboring observations."))
     # Detect abrupt multiplicative scale changes against nearby observations within the same series.
-    threshold = float(cfg.get("scale_ratio_threshold", 50))
+    scale_thresholds = sorted(float(x) for x in cfg.get("scale_change_thresholds", [cfg.get("scale_ratio_threshold", 50)]))
     for _, group in groups:
         p = group.modal_price.astype(float)
         med = p.rolling(int(cfg.get("scale_window", 7)), center=True, min_periods=3).median()
@@ -43,8 +43,10 @@ def detect_anomalies(frame: pd.DataFrame, settings: dict) -> pd.DataFrame:
                 neighbors = [p.iloc[j] for j in (i - 1, i + 1) if 0 <= j < len(p) and p.iloc[j] > 0]
                 if neighbors:
                     ratio = max([ratio, *(max(p.iloc[i], other) / min(p.iloc[i], other) for other in neighbors)])
-            if ratio >= threshold:
-                anomalies.append(_anomaly(out.loc[idx], "price_scale_inconsistency", "local_median_ratio", "high", f"Verify unit conversion and source value; local median ratio is {ratio:.1f}x."))
+            if scale_thresholds and ratio >= scale_thresholds[0]:
+                tier = next((threshold for threshold in reversed(scale_thresholds) if ratio >= threshold), scale_thresholds[0])
+                tier_label = f"{tier:g}x"
+                anomalies.append(_anomaly(out.loc[idx], "price_scale_inconsistency", f"abrupt_{tier_label}_scale_change", "high", f"Observed local price scale ratio is {ratio:.1f}x (at least {tier_label}); review source records. No value or unit correction was applied."))
     result = pd.DataFrame(anomalies)
     return result
 
@@ -53,5 +55,5 @@ def _anomaly(row: pd.Series, kind: str, method: str, severity: str, action: str)
     return {"record_id": row.get("record_id"), "source_file": row.get("source_file"), "source_record_id": row.get("source_record_id"),
             "arrival_date": row.get("arrival_date"), "district_original": row.get("district_original"), "market_original": row.get("market_original"),
             "commodity_original": row.get("commodity_original"), "variety_original": row.get("variety_original"),
-            "min_price_original": row.get("min_price"), "max_price_original": row.get("max_price"), "modal_price_original": row.get("modal_price"),
+            "min_price_original": row.get("min_price_source", row.get("min_price")), "max_price_original": row.get("max_price_source", row.get("max_price")), "modal_price_original": row.get("modal_price_source", row.get("modal_price")),
             "anomaly_type": kind, "detection_method": method, "severity": severity, "suggested_verification_action": action}

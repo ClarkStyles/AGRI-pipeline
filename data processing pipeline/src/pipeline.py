@@ -66,7 +66,7 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
         unmapped_v = data.loc[data.get("variety_mapping_status", pd.Series(index=data.index, dtype=str)).eq("UNMAPPED"), ["variety_original", "commodity_original"]].drop_duplicates() if "variety_original" in data else pd.DataFrame()
         unmapped_c = data.loc[data.get("commodity_mapping_status", pd.Series(index=data.index, dtype=str)).ne("APPROVED"), ["commodity_original", "commodity_mapping_status"]].drop_duplicates() if "commodity_mapping_status" in data else pd.DataFrame()
     else:
-        data, unmapped_m, unmapped_v = standardize(data, root / "config")
+        data, unmapped_m, unmapped_v = standardize(data, root / "config", settings.get("unit_configuration"))
         unmapped_c = data.loc[data.get("commodity_mapping_status", pd.Series(index=data.index, dtype=str)).ne("APPROVED"), ["commodity_original", "commodity_mapping_status"]].drop_duplicates()
     if commodity:
         data = data[data.commodity.astype(str).str.casefold().eq(commodity.casefold())].copy()
@@ -189,6 +189,22 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
             for price in ("min_price", "max_price", "modal_price"):
                 if f"{price}_source" not in old_master:
                     old_master[f"{price}_source"] = old_master[price]
+        shared_unit = settings.get("unit_configuration", {})
+        shared_source = str(shared_unit.get("source_unit", "") or "").strip()
+        shared_target = str(shared_unit.get("standard_unit", "") or "").strip()
+        shared_factor = pd.to_numeric(shared_unit.get("conversion_factor", ""), errors="coerce")
+        # The verified configuration currently retains the source unit at factor 1.
+        # Upgrade legacy UNKNOWN metadata without changing any historical price values.
+        if (str(shared_unit.get("verification_status", "")).casefold() == "verified"
+                and shared_source and shared_source.casefold() == shared_target.casefold()
+                and pd.notna(shared_factor) and float(shared_factor) == 1.0):
+            unknown = old_master.get("price_unit", pd.Series("UNKNOWN", index=old_master.index)).astype(str).str.casefold().isin(["", "unknown"])
+            old_master.loc[unknown, "source_unit"] = shared_source
+            old_master.loc[unknown, "standard_unit"] = shared_target
+            old_master.loc[unknown, "conversion_factor"] = 1.0
+            old_master.loc[unknown, "price_unit"] = shared_target
+            old_master.loc[unknown, "unit_conversion_status"] = "VERIFIED_SOURCE_UNIT_RETAINED"
+            old_master.loc[unknown, "unit_assumption_status"] = "VERIFIED_COMMON_SOURCE_UNIT"
     original_master_count = len(old_master)
     if mode == "full" and not old_master.empty:
         current_hashes = set(inventory.file_hash.astype(str))

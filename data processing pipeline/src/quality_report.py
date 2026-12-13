@@ -20,7 +20,13 @@ def _summary(data: pd.DataFrame, files: pd.DataFrame, anomalies: pd.DataFrame, s
     return pd.DataFrame([{"run_id": run_id, "config_version": settings.get("config_version"), "input_files": len(files), "records": len(data), "commodities": commodities,
         "valid_records": int(data.validation_status.eq("Valid").sum()), "needs_review": int(data.validation_status.eq("Needs Review").sum()),
         "invalid_records": int(data.validation_status.eq("Invalid").sum()), "anomaly_records": len(anomalies), "price_units": units,
-        "unit_policy": settings.get("unit_policy", "Units are source/configuration specific; no global unit assumed."), "records_with_missing_fields": int(data.validation_flags.str.contains("missing", na=False).sum())}])
+        "unit_policy": settings.get("unit_policy", "Units are source/configuration specific; no global unit assumed."),
+        "unit_assumption_verification_status": settings.get("unit_configuration", {}).get("verification_status", "unconfigured"),
+        "unit_assumption_evidence": settings.get("unit_configuration", {}).get("verification_evidence", ""),
+        "configured_source_unit": settings.get("unit_configuration", {}).get("source_unit", ""),
+        "configured_standard_unit": settings.get("unit_configuration", {}).get("standard_unit", ""),
+        "configured_conversion_factor": settings.get("unit_configuration", {}).get("conversion_factor", ""),
+        "records_with_missing_fields": int(data.validation_flags.str.contains("missing", na=False).sum())}])
 
 
 def generate(data: pd.DataFrame, files: pd.DataFrame, duplicates: pd.DataFrame, anomalies: pd.DataFrame,
@@ -41,7 +47,8 @@ def generate(data: pd.DataFrame, files: pd.DataFrame, duplicates: pd.DataFrame, 
         "Anomaly_Records": anomalies, "Unmapped_Markets": unmapped_m, "Unmapped_Varieties": unmapped_v,
         "Unmapped_Commodities": unmapped_c if unmapped_c is not None else pd.DataFrame(),
         "Price_Statistics": stats,
-        "Data_Dictionary": pd.DataFrame([("record_id", "Pipeline-generated unique logical observation identifier"), ("arrival_date", "Parsed observation date"), ("min_price_source / max_price_source / modal_price_source", "Original price values as read from source"), ("source_unit_original", "Unit label supplied in source row, when available"), ("source_unit", "Explicit source/configured unit; UNKNOWN when not identified"), ("standard_unit", "Configured target unit, if mapped"), ("conversion_factor", "Approved commodity mapping factor applied to source prices"), ("price_unit", "Unit of canonical price fields"), ("commodity_mapping_status", "APPROVED / UNAPPROVED / UNMAPPED"), ("unit_conversion_status", "Whether configured conversion was applied"), ("validation_flags", "Semicolon-separated validation findings"), ("validation_status", "Valid / Needs Review / Invalid")], columns=["field", "description"]),
+        "Unit_Assumption": pd.DataFrame([{"verification_status": settings.get("unit_configuration", {}).get("verification_status", "unconfigured"), "source_unit": settings.get("unit_configuration", {}).get("source_unit", ""), "standard_unit": settings.get("unit_configuration", {}).get("standard_unit", ""), "conversion_factor": settings.get("unit_configuration", {}).get("conversion_factor", ""), "verification_evidence": settings.get("unit_configuration", {}).get("verification_evidence", ""), "policy": settings.get("unit_policy", "")}]),
+        "Data_Dictionary": pd.DataFrame([("record_id", "Pipeline-generated unique logical observation identifier"), ("arrival_date", "Parsed observation date"), ("min_price_source / max_price_source / modal_price_source", "Original price values as read from source"), ("source_unit_original", "Unit label supplied in source row, when available"), ("source_unit", "Explicit source/configured unit; UNKNOWN when not identified"), ("standard_unit", "Configured target unit, if mapped"), ("conversion_factor", "Configured factor applied to source prices"), ("price_unit", "Unit of canonical price fields"), ("unit_assumption_status", "Verification status of the shared report-level unit assumption"), ("commodity_mapping_status", "APPROVED / UNAPPROVED / UNMAPPED"), ("unit_conversion_status", "Whether configured conversion was applied"), ("validation_flags", "Semicolon-separated validation findings"), ("validation_status", "Valid / Needs Review / Invalid")], columns=["field", "description"]),
         "Processing_Log": processing_log if processing_log is not None else pd.DataFrame(),
     }
     path = out_dir / "assam_agricultural_data_quality_report.xlsx"
@@ -55,7 +62,8 @@ def generate(data: pd.DataFrame, files: pd.DataFrame, duplicates: pd.DataFrame, 
                "invalid_records": int(data.validation_status.eq("Invalid").sum()), "anomaly_records": int(len(anomalies)),
                "commodities": sorted(data.get("commodity", pd.Series(dtype=str)).dropna().astype(str).unique()),
                "price_units": sorted(data.get("price_unit", pd.Series(dtype=str)).dropna().astype(str).unique()),
-               "unit_policy": settings.get("unit_policy", "No global price unit assumed.")}
+               "unit_policy": settings.get("unit_policy", "No global price unit assumed."),
+               "unit_configuration": settings.get("unit_configuration", {})}
     (out_dir / "pipeline_summary.json").write_text(json.dumps(summary, indent=2, default=str), encoding="utf-8")
     return path
 
