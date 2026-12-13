@@ -1,0 +1,30 @@
+config_version: "1.0"
+state: Assam
+commodity_filter: null
+district_filter: null
+price_unit: INR/kg
+unit_assumption: >-
+  Source prices were previously divided by 100 under the assumption that AGMARKNET
+  values were INR/quintal. INR/kg is the intended unit but has not been independently verified.
+columns:
+  arrival_date: [arrival_date, arrival date, date, reported date]
+  district: [district, district name]
+  market: [market, market name, mandi]
+  commodity: [commodity, commodity name]
+  variety: [variety, variety name]
+  min_price: [min_price, min price, minimum price, min price (rs/quintal), min price (rs/kg)]
+  max_price: [max_price, max price, maximum price, max price (rs/quintal), max price (rs/kg)]
+  modal_price: [modal_price, modal price, modal price (rs/quintal), modal price (rs/kg)]
+  state: [state, state name]
+  source_record_id: [record_id, source_record_id, id]
+validation:
+  zero_price_severity: warning
+  min_price_inr_per_kg: 0.01
+  max_price_inr_per_kg: 1000
+  modal_outside_range_severity: warning
+anomaly:
+  iqr_multiplier: 1.5
+  rolling_window: 7
+  rolling_mad_threshold: 6.0
+  scale_ratio_threshold: 50.0
+  scale_window: 7
