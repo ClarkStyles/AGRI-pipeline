@@ -320,8 +320,28 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
             row_counts[str(item.source_path)] = int(pd.read_csv(item.source_path, dtype=object).shape[0])
         except Exception:
             row_counts[str(item.source_path)] = 0
-    processed_counts = {str(path): int(count) for path, count in incoming.get("_source_path", pd.Series(dtype=str)).value_counts().items()} if not incoming.empty else {}
-    rejected_counts = ({str(path): int(group.validation_status.eq("Invalid").sum()) for path, group in incoming.groupby("_source_path")} if not incoming.empty else {})
+    file_statistics: dict[str, dict[str, int]] = {}
+    if not incoming.empty:
+        for path, group in incoming.groupby("_source_path", dropna=False):
+            file_statistics[str(path)] = {
+                "successfully_processed_rows": int(group.validation_status.isin(["Valid", "Needs Review"]).sum()),
+                "invalid_rows": int(group.validation_status.eq("Invalid").sum()),
+                "needs_review_rows": int(group.validation_status.eq("Needs Review").sum()),
+            }
+    def add_classification_counts(frame: pd.DataFrame, source_column: str, statistic: str) -> None:
+        if frame.empty or source_column not in frame:
+            return
+        counts = frame[source_column].dropna().astype(str).value_counts()
+        for source, count in counts.items():
+            file_statistics.setdefault(source, {})[statistic] = int(count)
+    add_classification_counts(reconciled["exact"], "duplicate_source_path", "exact_duplicate_rows")
+    add_classification_counts(reconciled["conflicts"], "incoming_source_path", "conflicting_rows")
+    add_classification_counts(reconciled["potential"], "source_path", "potential_duplicate_rows")
+    for path, row_count in row_counts.items():
+        stats = file_statistics.setdefault(path, {})
+        stats["total_rows"] = int(row_count)
+        for statistic in ("successfully_processed_rows", "invalid_rows", "needs_review_rows", "exact_duplicate_rows", "conflicting_rows", "potential_duplicate_rows"):
+            stats.setdefault(statistic, 0)
     now_summary = {
         "run_id": run_id, "execution_timestamp": timestamp, "execution_mode": mode,
         "commodity_scope": commodity_scope, "files_processed": len(process_files),
@@ -331,12 +351,13 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
         "exact_duplicate_count": len(reconciled["exact"]), "conflicting_observation_count": len(reconciled["conflicts"]),
         "potential_duplicate_count": len(reconciled["potential"]),
         "invalid_record_count": int(incoming.validation_status.eq("Invalid").sum()) if not incoming.empty else 0,
+        "needs_review_record_count": int(incoming.validation_status.eq("Needs Review").sum()) if not incoming.empty else 0,
         "master_record_count_before": before, "master_record_count_after": len(master),
         "reconciliation_status": "passed", "config_version": settings.get("config_version")}
     processing_version = str(settings.get("config_version", "unknown"))
     processed_paths = {str(p.resolve()) for p in process_files}
     manifest_inventory = inventory[inventory.source_path.astype(str).isin(processed_paths)].copy()
-    manifest = build_manifest(manifest_inventory, old_manifest, run_id, processing_version, row_counts, processed_counts, rejected_counts)
+    manifest = build_manifest(manifest_inventory, old_manifest, run_id, processing_version, file_statistics)
     history = pd.concat([old_history, pd.DataFrame([{k: now_summary.get(k, "") for k in HISTORY_FIELDS}])], ignore_index=True)
     resolutions = prior_resolutions.copy()
     if not conflicts.empty:

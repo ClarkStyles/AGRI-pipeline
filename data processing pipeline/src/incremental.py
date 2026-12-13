@@ -15,9 +15,9 @@ from .ingestion import discover_files, read_source
 from .schema import PRICE_COLUMNS
 
 LOGGER = logging.getLogger(__name__)
-MANIFEST_FIELDS = ["file_id", "source_filename", "source_path", "file_hash", "commodity_scope", "file_size", "ingestion_timestamp", "last_modified_timestamp", "total_rows", "successfully_processed_rows", "rejected_rows", "processing_status", "processing_version"]
+MANIFEST_FIELDS = ["file_id", "source_filename", "source_path", "file_hash", "commodity_scope", "file_size", "ingestion_timestamp", "last_modified_timestamp", "total_rows", "successfully_processed_rows", "invalid_rows", "needs_review_rows", "exact_duplicate_rows", "conflicting_rows", "potential_duplicate_rows", "processing_status", "processing_version"]
 SOURCE_FIELDS = ["logical_observation_key", "record_id", "source_filename", "source_path", "source_row_number", "source_file_hash", "ingestion_run_id", "ingestion_timestamp", "source_data_values"]
-HISTORY_FIELDS = ["run_id", "execution_timestamp", "execution_mode", "commodity_scope", "files_processed", "input_record_count", "processed_record_count", "new_observation_count", "exact_duplicate_count", "conflicting_observation_count", "potential_duplicate_count", "invalid_record_count", "master_record_count_before", "master_record_count_after", "config_version", "reconciliation_status"]
+HISTORY_FIELDS = ["run_id", "execution_timestamp", "execution_mode", "commodity_scope", "files_processed", "input_record_count", "processed_record_count", "new_observation_count", "exact_duplicate_count", "conflicting_observation_count", "potential_duplicate_count", "invalid_record_count", "needs_review_record_count", "master_record_count_before", "master_record_count_after", "config_version", "reconciliation_status"]
 RESOLUTION_STATUSES = {"Pending", "Verified Existing", "Verified Incoming", "Both Valid", "Invalid Existing", "Invalid Incoming"}
 OBSERVATION_FIELDS = ["arrival_date", "state", "district", "market", "commodity", "variety"]
 
@@ -217,7 +217,7 @@ def reconcile(existing: pd.DataFrame, incoming: pd.DataFrame, existing_sources: 
             potential_id = hashlib.sha256(f"{row.get('_source_file_hash')}|{row.get('_source_row')}".encode()).hexdigest()[:24]
             row = row.copy()
             row["record_id"] = "potential_" + potential_id
-            potential_rows.append({"classification": "POTENTIAL DUPLICATE", "record_id": row.get("record_id"), "source_file": row.get("source_file"), "source_row_number": row.get("_source_row"), "reason": "One or more logical key fields are missing or invalid", "incoming_record": _json_record(row)})
+            potential_rows.append({"classification": "POTENTIAL DUPLICATE", "record_id": row.get("record_id"), "source_file": row.get("source_file"), "source_path": row.get("_source_path"), "source_row_number": row.get("_source_row"), "reason": "One or more logical key fields are missing or invalid", "incoming_record": _json_record(row)})
             source_rows.append(_source_entry(row, "", str(row["record_id"]), run_id))
             continue
         record_id = stable_record_id(key)
@@ -231,7 +231,7 @@ def reconcile(existing: pd.DataFrame, incoming: pd.DataFrame, existing_sources: 
             master_rows[key] = row
             continue
         if _price_equal(existing_row, row):
-            exact_rows.append({"observation_key": key, "record_id": record_id, "existing_source": existing_row.get("source_file"), "duplicate_source": row.get("source_file"), "duplicate_source_row": row.get("_source_row"), "classification": "EXACT DUPLICATE"})
+            exact_rows.append({"observation_key": key, "record_id": record_id, "existing_source": existing_row.get("source_file"), "duplicate_source": row.get("source_file"), "duplicate_source_path": row.get("_source_path"), "duplicate_source_row": row.get("_source_row"), "classification": "EXACT DUPLICATE"})
             continue
         fingerprint = {"key": key, "existing_prices": [existing_row.get(c) for c in PRICE_COLUMNS],
                        "incoming_prices": [row.get(c) for c in PRICE_COLUMNS],
@@ -253,7 +253,7 @@ def reconcile(existing: pd.DataFrame, incoming: pd.DataFrame, existing_sources: 
         conflict_existing_ids.add(record_id)
         conflict_rows.append({"conflict_id": conflict_id, "observation_key": key, "record_id": record_id,
             "existing_record": _json_record(existing_row), "incoming_record": _json_record(row),
-            "existing_source": existing_row.get("source_file"), "incoming_source": row.get("source_file"),
+            "existing_source": existing_row.get("source_file"), "incoming_source": row.get("source_file"), "incoming_source_path": row.get("_source_path"), "incoming_source_row": row.get("_source_row"),
             "existing_modal_price": existing_row.get("modal_price"), "incoming_modal_price": row.get("modal_price"),
             "existing_min_price": existing_row.get("min_price"), "incoming_min_price": row.get("min_price"),
             "existing_max_price": existing_row.get("max_price"), "incoming_max_price": row.get("max_price"),
@@ -294,27 +294,38 @@ def _difference(old: Any, new: Any) -> Any:
 
 
 def build_manifest(inventory: pd.DataFrame, old: pd.DataFrame, run_id: str, processing_version: str,
-                   row_counts: dict[str, int] | None = None,
-                   processed_counts: dict[str, int] | None = None,
-                   rejected_counts: dict[str, int] | None = None) -> pd.DataFrame:
+                   file_statistics: dict[str, dict[str, int]] | None = None) -> pd.DataFrame:
     old_rows = old.to_dict("records") if not old.empty else []
-    known = {(str(x.get("file_hash", "")), str(x.get("source_path", "")), str(x.get("commodity_scope", ""))) for x in old_rows}
+    latest_indices: dict[tuple[str, str], int] = {}
+    for index, row in enumerate(old_rows):
+        latest_indices[(str(row.get("source_path", "")), str(row.get("commodity_scope", "")))] = index
+    old_rows = [row for index, row in enumerate(old_rows)
+                if latest_indices[(str(row.get("source_path", "")), str(row.get("commodity_scope", "")))] == index]
+    # The manifest represents the latest state per path and ingestion scope.
+    # A changed content hash replaces the prior manifest row for that file.
+    positions = {(str(x.get("source_path", "")), str(x.get("commodity_scope", ""))): i for i, x in enumerate(old_rows)}
     now = utc_now()
     for _, item in inventory.iterrows():
         digest = str(item.file_hash)
         scope = str(item.get("commodity_scope", "*"))
-        identity = (digest, str(item.source_path), scope)
-        if identity in known and str(item.get("discovery_status", "")) != "modified":
-            continue
-        count = (row_counts or {}).get(str(item.source_path), 0)
-        success_count = (processed_counts or {}).get(str(item.source_path), count)
-        rejected_count = (rejected_counts or {}).get(str(item.source_path), 0)
-        old_rows.append({"file_id": digest, "source_filename": item.source_filename, "source_path": item.source_path,
+        identity = (str(item.source_path), scope)
+        stats = (file_statistics or {}).get(str(item.source_path), {})
+        entry = {"file_id": digest, "source_filename": item.source_filename, "source_path": item.source_path,
             "file_hash": digest, "commodity_scope": scope, "file_size": item.file_size, "ingestion_timestamp": now,
-            "last_modified_timestamp": item.last_modified_timestamp, "total_rows": count,
-            "successfully_processed_rows": success_count, "rejected_rows": rejected_count, "processing_status": "processed",
-            "processing_version": processing_version})
-        known.add(identity)
+            "last_modified_timestamp": item.last_modified_timestamp,
+            "total_rows": stats.get("total_rows", ""),
+            "successfully_processed_rows": stats.get("successfully_processed_rows", ""),
+            "invalid_rows": stats.get("invalid_rows", ""),
+            "needs_review_rows": stats.get("needs_review_rows", ""),
+            "exact_duplicate_rows": stats.get("exact_duplicate_rows", ""),
+            "conflicting_rows": stats.get("conflicting_rows", ""),
+            "potential_duplicate_rows": stats.get("potential_duplicate_rows", ""),
+            "processing_status": "processed", "processing_version": processing_version}
+        if identity in positions:
+            old_rows[positions[identity]].update(entry)
+        else:
+            positions[identity] = len(old_rows)
+            old_rows.append(entry)
     return pd.DataFrame(old_rows, columns=MANIFEST_FIELDS)
 
 

@@ -1,3 +1,0 @@
-run_id,execution_timestamp,execution_mode,commodity_scope,files_processed,input_record_count,processed_record_count,new_observation_count,exact_duplicate_count,conflicting_observation_count,potential_duplicate_count,invalid_record_count,master_record_count_before,master_record_count_after,config_version,reconciliation_status
-20261213T183351773380Z,2026-12-13T18:33:51.773398+00:00,incremental,*,5,6448,6448,3329,0,0,3119,3120,0,3329,1.0,passed
-20261213T183548922093Z,2026-12-13T18:35:48.922112+00:00,full,*,5,6448,6448,6445,0,3,0,1,3329,6445,1.0,passed

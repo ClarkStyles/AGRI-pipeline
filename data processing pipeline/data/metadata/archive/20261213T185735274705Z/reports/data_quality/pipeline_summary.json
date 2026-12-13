@@ -1,0 +1,67 @@
+{
+  "run_id": "20261213T185506319732Z",
+  "config_version": "1.0",
+  "input_records": 7705,
+  "output_records": 7705,
+  "reconciliation_passed": true,
+  "input_files": [
+    {
+      "source_file": "potato 2012 - 2026 kamrup.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\raw data\\AGMARKET\\potato 2012 - 2026 kamrup.csv",
+      "file_hash": "43ae02d4a6bbc7cb56da6a188aaf2f3286efe72ba843c65ab719b1c377132790",
+      "status": "processed",
+      "input_rows": 3329,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2012-2026 barpeta.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\raw data\\AGMARKET\\potato 2012-2026 barpeta.csv",
+      "file_hash": "0d9b6d8fa8d809440951d848caa67e98910dad6859ca8087a8d3f3de9570f5a8",
+      "status": "processed",
+      "input_rows": 2596,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2012-2026 bongaigaon.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\raw data\\AGMARKET\\potato 2012-2026 bongaigaon.csv",
+      "file_hash": "38e29327c55abf331a434280e88edec10bd373239f48ee3a064156870c519aca",
+      "status": "processed",
+      "input_rows": 1260,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2012-2026 dhemaji.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\raw data\\AGMARKET\\potato 2012-2026 dhemaji.csv",
+      "file_hash": "63af30ffcb1c6b0fac16ff69b944b2455306188185740880ddfdd9c83f780325",
+      "status": "processed",
+      "input_rows": 133,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2012-2026 nalbari.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\raw data\\AGMARKET\\potato 2012-2026 nalbari.csv",
+      "file_hash": "09284e9d05350116c697b95d1489b0c2317424d7953b83275d71a5f41cc46d68",
+      "status": "processed",
+      "input_rows": 382,
+      "error": ""
+    }
+  ],
+  "valid_records": 7500,
+  "needs_review": 204,
+  "invalid_records": 1,
+  "anomaly_records": 201,
+  "commodities": [
+    "Potato"
+  ],
+  "price_units": [
+    "INR/quintal"
+  ],
+  "unit_policy": "AGMARKNET CSVs share one report format. A shared report-level unit and conversion may be applied only after the source report metadata verifies the unit. No price-magnitude inference or record-level unit correction is performed.",
+  "unit_configuration": {
+    "source_unit": "INR/quintal",
+    "standard_unit": "INR/quintal",
+    "conversion_factor": 1,
+    "verification_status": "verified",
+    "verification_evidence": "User confirmed the AGMARKNET report/download metadata states INR/quintal (2026-12-14)."
+  }
+}

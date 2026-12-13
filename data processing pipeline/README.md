@@ -80,7 +80,7 @@ pytest
 - `reports/data_quality/assam_agricultural_data_quality_report.xlsx`: commodity, district, market, variety, unit, and year summaries with validation, anomaly, coverage, and mapping sheets.
 - `reports/data_quality/pipeline_summary.json`: run ID, config version, row reconciliation, and assumption metadata.
 - `reports/data_quality/unmapped_labels.csv` and `reports/figures/*.png`.
-- `data/metadata/file_manifest.csv`: file hashes, paths, row counts, timestamps, and processing versions.
+- `data/metadata/file_manifest.csv`: latest processed-file statistics by content and commodity scope, including total, successfully processed, invalid, needs-review, exact-duplicate, conflicting, and potential-duplicate row counts. Full rebuilds refresh these statistics even for unchanged source files. `data/metadata/ingestion_history.csv` retains the history of prior runs.
 - `data/metadata/observation_sources.csv`: record-to-file and source-row provenance, including duplicate contributing sources and source values.
 - `data/metadata/conflict_resolutions.csv`, `data/metadata/conflict_resolution_audit.csv`, and `data/metadata/ingestion_history.csv`.
 - `data/review/observation_conflicts.csv` and `data/review/potential_duplicates.csv`.
