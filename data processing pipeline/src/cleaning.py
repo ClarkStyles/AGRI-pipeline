@@ -9,5 +9,8 @@ def clean_types(frame: pd.DataFrame) -> pd.DataFrame:
     out = frame.copy()
     out["arrival_date"] = pd.to_datetime(out["arrival_date"], errors="coerce", dayfirst=True)
     for col in PRICE_COLUMNS:
+        source_col = f"{col}_source"
+        if source_col not in out:
+            out[source_col] = out[col]
         out[col] = pd.to_numeric(out[col].astype(str).str.replace(",", "", regex=False).str.strip(), errors="coerce")
     return out

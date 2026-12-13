@@ -2,7 +2,10 @@
 from __future__ import annotations
 import json
 import logging
+import os
 import shutil
+import filecmp
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 import yaml
@@ -14,8 +17,24 @@ from .ingestion import ingest
 from .quality_report import generate
 from .standardization import standardize
 from .validation import validate
+from .incremental import (HISTORY_FIELDS, MANIFEST_FIELDS, SOURCE_FIELDS, build_manifest, create_incremental_report,
+                          RESOLUTION_STATUSES, discover_files, files_for_scope, ingest_paths, observation_key, prepare_conflicts,
+                          scan_manifest, utc_now, _read_csv)
+from .standardization import normalize_label
 
 LOGGER = logging.getLogger(__name__)
+
+
+def _commodity_slug(value: object) -> str:
+    import re
+    slug = re.sub(r"[^a-z0-9]+", "_", normalize_label(value)).strip("_")
+    return slug or "unknown_commodity"
+
+
+def _legacy_outputs(settings: dict, root: Path, output_type: str) -> dict[str, Path]:
+    key = "legacy_commodity_master_files" if output_type == "master" else "legacy_commodity_report_files"
+    base = root / "data" / "processed" if output_type == "master" else root / "reports" / "data_quality"
+    return {normalize_label(name): base / filename for name, filename in settings.get(key, {}).items()}
 
 
 def load_settings(path: Path) -> dict:
@@ -30,17 +49,25 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     raw_input = (input_path or (root / "data" / "raw")).resolve()
     if report_only:
-        master = root / "data" / "processed" / "assam_potato_master.csv"
+        master = root / "data" / "processed" / "assam_agricultural_master.csv"
         if not master.exists():
-            raise FileNotFoundError("--report-only requires data/processed/assam_potato_master.csv")
+            legacy_masters = _legacy_outputs(settings, root, "master")
+            master = next((path for path in legacy_masters.values() if path.exists()), master)
+        if not master.exists():
+            raise FileNotFoundError("--report-only requires a processed agricultural master dataset")
         data = pd.read_csv(master, parse_dates=["arrival_date"])
         files = pd.DataFrame([{"source_file": "existing processed master", "status": "report-only", "input_rows": len(data), "error": ""}])
     else:
         data, files = ingest(raw_input, settings.get("columns", {}))
         data = clean_types(data)
         data["state"] = data["state"].fillna(settings.get("state", "Assam"))
-        data["price_unit"] = settings.get("price_unit", "INR/kg")
-    data, unmapped_m, unmapped_v = standardize(data, root / "config")
+    if report_only:
+        unmapped_m = data.loc[data.get("market_mapping_status", pd.Series(index=data.index, dtype=str)).eq("UNMAPPED"), ["market_original", "district_original"]].drop_duplicates() if "market_original" in data else pd.DataFrame()
+        unmapped_v = data.loc[data.get("variety_mapping_status", pd.Series(index=data.index, dtype=str)).eq("UNMAPPED"), ["variety_original", "commodity_original"]].drop_duplicates() if "variety_original" in data else pd.DataFrame()
+        unmapped_c = data.loc[data.get("commodity_mapping_status", pd.Series(index=data.index, dtype=str)).ne("APPROVED"), ["commodity_original", "commodity_mapping_status"]].drop_duplicates() if "commodity_mapping_status" in data else pd.DataFrame()
+    else:
+        data, unmapped_m, unmapped_v = standardize(data, root / "config")
+        unmapped_c = data.loc[data.get("commodity_mapping_status", pd.Series(index=data.index, dtype=str)).ne("APPROVED"), ["commodity_original", "commodity_mapping_status"]].drop_duplicates()
     if commodity:
         data = data[data.commodity.astype(str).str.casefold().eq(commodity.casefold())].copy()
     if district:
@@ -57,8 +84,10 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
     for path in dirs: path.mkdir(parents=True, exist_ok=True)
     report_dir = root / "reports" / "data_quality"; figure_dir = root / "reports" / "figures"
     report_dir.mkdir(parents=True, exist_ok=True)
-    outputs = [dirs[1] / "assam_potato_master.csv", dirs[2] / "records_for_review.csv", dirs[2] / "invalid_records.csv",
-               report_dir / "assam_potato_data_quality_report.xlsx", report_dir / "pipeline_summary.json", report_dir / "unmapped_labels.csv"]
+    outputs = [dirs[1] / "assam_agricultural_master.csv", dirs[2] / "records_for_review.csv", dirs[2] / "invalid_records.csv",
+               report_dir / "assam_agricultural_data_quality_report.xlsx", report_dir / "pipeline_summary.json", report_dir / "unmapped_labels.csv"]
+    legacy_masters = _legacy_outputs(settings, root, "master")
+    legacy_reports = _legacy_outputs(settings, root, "report")
     existing = [p for p in outputs if p.exists()]
     if existing:
         archive = report_dir / "archive" / run_id
@@ -67,6 +96,10 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
             shutil.copy2(path, archive / path.name)
     data["arrival_date"] = data["arrival_date"].dt.strftime("%Y-%m-%d")
     data.to_csv(outputs[0], index=False)
+    for commodity_key, alias_path in legacy_masters.items():
+        subset = data.loc[data.commodity.astype(str).map(normalize_label).eq(commodity_key)]
+        if not subset.empty:
+            subset.to_csv(alias_path, index=False)
     data[data.validation_status.eq("Needs Review")].to_csv(outputs[1], index=False)
     data[data.validation_status.eq("Invalid")].to_csv(outputs[2], index=False)
     labels = pd.concat([unmapped_m.assign(label_type="market", original_label=unmapped_m.get("market_original", pd.Series(dtype=object))),
@@ -74,9 +107,351 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
     labels.to_csv(outputs[5], index=False)
     data["arrival_date"] = pd.to_datetime(data["arrival_date"], errors="coerce")
     report = generate(data, files, duplicates, anomalies, unmapped_m, unmapped_v, report_dir, figure_dir, settings, run_id,
-                      pd.DataFrame([{"stage": "pipeline", "run_id": run_id, "completed_at_utc": datetime.now(timezone.utc).isoformat(), "input_path": str(raw_input), "record_count": len(data)}]))
+                      pd.DataFrame([{"stage": "pipeline", "run_id": run_id, "completed_at_utc": datetime.now(timezone.utc).isoformat(), "input_path": str(raw_input), "record_count": len(data)}]), unmapped_c=unmapped_c)
+    for commodity_key, alias_path in legacy_reports.items():
+        if data.commodity.astype(str).map(normalize_label).eq(commodity_key).any():
+            shutil.copy2(report, alias_path)
     result = {"run_id": run_id, "input_records": len(data), "valid": int(data.validation_status.eq("Valid").sum()),
               "needs_review": int(data.validation_status.eq("Needs Review").sum()), "invalid": int(data.validation_status.eq("Invalid").sum()),
               "anomalies": len(anomalies), "master_csv": str(outputs[0]), "report": str(report)}
     LOGGER.info("Pipeline complete: %s", json.dumps(result))
+    return result
+
+
+def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str | None = None,
+                         district: str | None = None, resolve_conflicts: bool = False) -> dict:
+    """Run full or incremental ingestion with manifest, provenance, and transactional outputs."""
+    root = root.resolve()
+    settings = load_settings(root / "config" / "settings.yaml")
+    settings["_config_dir"] = str(root / "config")
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    timestamp = utc_now()
+    metadata_dir = root / "data" / "metadata"
+    review_dir = root / "data" / "review"
+    processed_dir = root / "data" / "processed"
+    rejected_dir = root / "data" / "rejected"
+    report_dir = root / "reports" / "data_quality"
+    for directory in (metadata_dir, review_dir, processed_dir, rejected_dir, report_dir):
+        directory.mkdir(parents=True, exist_ok=True)
+    manifest_path = metadata_dir / "file_manifest.csv"
+    source_path = metadata_dir / "observation_sources.csv"
+    history_path = metadata_dir / "ingestion_history.csv"
+    resolution_path = metadata_dir / "conflict_resolutions.csv"
+    resolution_audit_path = metadata_dir / "conflict_resolution_audit.csv"
+    conflicts_path = review_dir / "observation_conflicts.csv"
+    old_manifest = _read_csv(manifest_path, MANIFEST_FIELDS)
+    old_sources = _read_csv(source_path, SOURCE_FIELDS)
+    old_history = _read_csv(history_path, HISTORY_FIELDS)
+    old_conflicts = _read_csv(conflicts_path)
+    prior_resolutions = _read_csv(resolution_path)
+    resolution_audit = _read_csv(resolution_audit_path)
+    if resolve_conflicts:
+        # Review-only operation: refresh the editable decision sheet without touching the master.
+        conflicts = old_conflicts.copy()
+        if conflicts.empty:
+            conflicts = pd.DataFrame(columns=["conflict_id", "observation_key", "existing_record", "incoming_record", "resolution_status", "resolution_notes"])
+        for col, default in [("resolution_status", "Pending"), ("resolution_notes", "")]:
+            if col not in conflicts: conflicts[col] = default
+        conflicts.loc[conflicts.resolution_status.eq(""), "resolution_status"] = "Pending"
+        conflicts.to_csv(conflicts_path, index=False)
+        template = conflicts[[c for c in ["conflict_id", "observation_key", "resolution_status", "resolution_notes"] if c in conflicts]].copy()
+        if not prior_resolutions.empty:
+            by_id = prior_resolutions.drop_duplicates("conflict_id", keep="last").set_index("conflict_id")
+            for idx, row in template.iterrows():
+                cid = row.get("conflict_id")
+                if cid in by_id.index:
+                    for col in ("resolution_status", "resolution_notes"):
+                        if col in by_id and str(by_id.loc[cid].get(col, "")):
+                            template.at[idx, col] = by_id.loc[cid, col]
+        template.to_csv(resolution_path, index=False)
+        return {"run_id": run_id, "conflict_count": len(conflicts), "conflict_review": str(conflicts_path), "master_unchanged": True}
+    files = discover_files(input_path)
+    if not files:
+        raise FileNotFoundError(f"No CSV input files found in {input_path}")
+    inventory, file_status = scan_manifest(files, old_manifest)
+    if mode not in {"full", "incremental"}:
+        raise ValueError("mode must be 'full' or 'incremental'")
+    master_path = processed_dir / "assam_agricultural_master.csv"
+    legacy_master_paths = _legacy_outputs(settings, root, "master")
+    process_files, commodity_scope = files_for_scope(inventory, files, file_status, old_manifest, mode, commodity)
+    source_master_path = master_path if master_path.exists() else next((path for path in legacy_master_paths.values() if path.exists()), master_path)
+    old_master = pd.read_csv(source_master_path, dtype=object, keep_default_na=False) if source_master_path.exists() else pd.DataFrame()
+    if not old_master.empty:
+        old_master["arrival_date"] = pd.to_datetime(old_master["arrival_date"], errors="coerce")
+        for col in ("min_price", "max_price", "modal_price"):
+            old_master[col] = pd.to_numeric(old_master[col], errors="coerce")
+        if "source_unit" not in old_master:
+            old_master["source_unit"] = "UNKNOWN"
+            old_master["source_unit_original"] = "UNKNOWN"
+            old_master["standard_unit"] = ""
+            old_master["unit_conversion_status"] = "LEGACY_UNIT_UNVERIFIED"
+            old_master["price_unit"] = "UNKNOWN"
+            for price in ("min_price", "max_price", "modal_price"):
+                if f"{price}_source" not in old_master:
+                    old_master[f"{price}_source"] = old_master[price]
+    original_master_count = len(old_master)
+    if mode == "full" and not old_master.empty:
+        current_hashes = set(inventory.file_hash.astype(str))
+        current_names = set(inventory.source_filename.astype(str))
+        source_by_id = {str(record_id): group for record_id, group in old_sources.groupby("record_id", dropna=False)} if not old_sources.empty else {}
+        decision_by_id = {}
+        for frame in (prior_resolutions, old_conflicts):
+            if not frame.empty and "conflict_id" in frame and "resolution_status" in frame:
+                for _, decision in frame.iterrows():
+                    status = str(decision.get("resolution_status", "") or "")
+                    if status and status != "Pending":
+                        decision_by_id[str(decision.conflict_id)] = status
+        preserve_existing_ids = set()
+        if not old_conflicts.empty and "record_id" in old_conflicts:
+            for _, conflict in old_conflicts.iterrows():
+                status = decision_by_id.get(str(conflict.get("conflict_id")), str(conflict.get("resolution_status", "Pending")))
+                if status in {"", "Pending", "Verified Existing", "Both Valid", "Invalid Incoming"}:
+                    preserve_existing_ids.add(str(conflict.get("record_id")))
+        keep_rows = []
+        for _, prior in old_master.iterrows():
+            if commodity and normalize_label(prior.get("commodity", "")) != normalize_label(commodity):
+                keep_rows.append(True)
+                continue
+            if str(prior.get("record_id")) in preserve_existing_ids:
+                keep_rows.append(True)
+                continue
+            links = source_by_id.get(str(prior.get("record_id")))
+            if links is not None and not links.empty:
+                # Rebuild from source files currently available; carry forward observations
+                # whose source is absent or has changed so disappearance cannot erase history.
+                keep_rows.append(not links.source_file_hash.astype(str).isin(current_hashes).any())
+            else:
+                keep_rows.append(str(prior.get("source_file", "")) not in current_names)
+        old_master = old_master.loc[keep_rows].copy()
+    before = original_master_count
+    incoming, file_summary = ingest_paths(process_files, settings, run_id, commodity, district)
+    # A byte-identical alias is skipped for parsing, but gets explicit provenance aliases
+    # for source rows already associated with the same content hash.
+    alias_sources = old_sources.copy()
+    for _, info in inventory[inventory.discovery_status.eq("unchanged")].iterrows():
+        matches = old_sources.loc[old_sources.get("source_file_hash", pd.Series(dtype=str)).astype(str).eq(str(info.file_hash))] if not old_sources.empty else pd.DataFrame()
+        if not matches.empty:
+            aliases = matches.copy()
+            aliases["source_filename"] = info.source_filename
+            aliases["source_path"] = info.source_path
+            aliases["ingestion_run_id"] = run_id
+            aliases["ingestion_timestamp"] = timestamp
+            alias_sources = pd.concat([alias_sources, aliases], ignore_index=True, sort=False)
+    # Decisions edited in the review workbook are accepted only when they use an
+    # explicit supported status; empty or unknown values never imply approval.
+    reviewed = old_conflicts[[c for c in ["conflict_id", "resolution_status", "resolution_notes"] if c in old_conflicts.columns]].copy() if not old_conflicts.empty else pd.DataFrame()
+    if not reviewed.empty:
+        reviewed = reviewed.loc[~reviewed.resolution_status.fillna("").isin(["", "Pending"])]
+    resolution_inputs = pd.concat([prior_resolutions, reviewed], ignore_index=True, sort=False).drop_duplicates("conflict_id", keep="last") if not reviewed.empty and not prior_resolutions.empty else (reviewed if not reviewed.empty else prior_resolutions)
+    if not resolution_inputs.empty and "resolution_status" in resolution_inputs:
+        supplied = resolution_inputs.resolution_status.fillna("").astype(str)
+        invalid = sorted(set(supplied) - RESOLUTION_STATUSES - {""})
+        if invalid:
+            raise ValueError(f"Unsupported conflict resolution status values: {invalid}")
+    # A full rebuild starts from available input and carries forward prior keys so a missing
+    # source file cannot silently erase history. Incremental mode starts from the same baseline.
+    reconciled = prepare_conflicts(old_master, incoming, alias_sources, run_id, resolution_inputs)
+    master = reconciled["master"]
+    classified_count = sum(len(reconciled[name]) for name in ("new", "exact", "conflicts", "potential"))
+    if classified_count != len(incoming):
+        raise ValueError(f"Record reconciliation failed: processed {len(incoming)} input rows but classified {classified_count}")
+    if not master.empty:
+        bad_status = master.validation_status.isna() | ~master.validation_status.isin(["Valid", "Needs Review", "Invalid"])
+        if bad_status.any():
+            raise ValueError("Staged master has rows without a recognized validation status")
+        keys = master.apply(observation_key, axis=1)
+        if keys.dropna().duplicated().any():
+            raise ValueError("Staged master contains duplicate logical observation keys")
+    conflicts = pd.concat([old_conflicts, reconciled["conflicts"]], ignore_index=True, sort=False)
+    if not conflicts.empty:
+        conflicts = conflicts.drop_duplicates(subset=["conflict_id"], keep="last")
+        conflicts.loc[conflicts.resolution_status.fillna("").eq(""), "resolution_status"] = "Pending"
+        if not resolution_inputs.empty and "conflict_id" in resolution_inputs:
+            decisions = resolution_inputs.drop_duplicates("conflict_id", keep="last").set_index("conflict_id")
+            for idx, conflict in conflicts.iterrows():
+                cid = conflict.get("conflict_id")
+                if cid in decisions.index:
+                    status = str(decisions.loc[cid].get("resolution_status", "") or "")
+                    if status:
+                        if status not in RESOLUTION_STATUSES:
+                            raise ValueError(f"Invalid conflict resolution status for {cid}: {status}")
+                        conflicts.at[idx, "resolution_status"] = status
+                        conflicts.at[idx, "resolution_notes"] = decisions.loc[cid].get("resolution_notes", "")
+    audit_rows = []
+    if not resolution_inputs.empty and "conflict_id" in resolution_inputs:
+        decisions = resolution_inputs.drop_duplicates("conflict_id", keep="last")
+        applied = decisions.loc[~decisions.resolution_status.fillna("").isin(["", "Pending"])]
+        for _, decision in applied.iterrows():
+            audit_rows.append({"run_id": run_id, "execution_timestamp": timestamp, "conflict_id": decision.conflict_id,
+                               "resolution_status": decision.resolution_status, "resolution_notes": decision.resolution_notes,
+                               "applied_to_master": decision.resolution_status in {"Verified Incoming", "Invalid Existing"}})
+    if audit_rows:
+        resolution_audit = pd.concat([resolution_audit, pd.DataFrame(audit_rows)], ignore_index=True, sort=False)
+    conflict_ids = set(conflicts.loc[conflicts.resolution_status.eq("Pending"), "record_id"].dropna().astype(str)) if "record_id" in conflicts else set()
+    mask = master.record_id.astype(str).isin(conflict_ids) if not master.empty else pd.Series(dtype=bool)
+    if mask.any():
+        master.loc[mask & master.validation_status.eq("Valid"), "validation_status"] = "Needs Review"
+        def add_conflict_flag(value: object) -> str:
+            text = "" if pd.isna(value) else str(value)
+            flags = list(dict.fromkeys(x for x in text.split(";") if x))
+            if "conflicting_observation_pending" not in flags:
+                flags.append("conflicting_observation_pending")
+            return ";".join(flags)
+        master.loc[mask, "validation_flags"] = master.loc[mask, "validation_flags"].map(add_conflict_flag)
+    row_counts = {}
+    for _, item in inventory.iterrows():
+        try:
+            row_counts[str(item.source_path)] = int(pd.read_csv(item.source_path, dtype=object).shape[0])
+        except Exception:
+            row_counts[str(item.source_path)] = 0
+    processed_counts = {str(path): int(count) for path, count in incoming.get("_source_path", pd.Series(dtype=str)).value_counts().items()} if not incoming.empty else {}
+    rejected_counts = ({str(path): int(group.validation_status.eq("Invalid").sum()) for path, group in incoming.groupby("_source_path")} if not incoming.empty else {})
+    now_summary = {
+        "run_id": run_id, "execution_timestamp": timestamp, "execution_mode": mode,
+        "commodity_scope": commodity_scope, "files_processed": len(process_files),
+        "input_files_discovered": len(files), "new_files": int(inventory.discovery_status.eq("new").sum()),
+        "unchanged_files": int(inventory.discovery_status.eq("unchanged").sum()), "modified_files": int(inventory.discovery_status.eq("modified").sum()),
+        "input_record_count": int(sum(row_counts.values())), "processed_record_count": len(incoming), "new_observation_count": len(reconciled["new"]),
+        "exact_duplicate_count": len(reconciled["exact"]), "conflicting_observation_count": len(reconciled["conflicts"]),
+        "potential_duplicate_count": len(reconciled["potential"]),
+        "invalid_record_count": int(incoming.validation_status.eq("Invalid").sum()) if not incoming.empty else 0,
+        "master_record_count_before": before, "master_record_count_after": len(master),
+        "reconciliation_status": "passed", "config_version": settings.get("config_version")}
+    processing_version = str(settings.get("config_version", "unknown"))
+    processed_paths = {str(p.resolve()) for p in process_files}
+    manifest_inventory = inventory[inventory.source_path.astype(str).isin(processed_paths)].copy()
+    manifest = build_manifest(manifest_inventory, old_manifest, run_id, processing_version, row_counts, processed_counts, rejected_counts)
+    history = pd.concat([old_history, pd.DataFrame([{k: now_summary.get(k, "") for k in HISTORY_FIELDS}])], ignore_index=True)
+    resolutions = prior_resolutions.copy()
+    if not conflicts.empty:
+        decisions = conflicts[["conflict_id", "resolution_status", "resolution_notes"]].drop_duplicates("conflict_id", keep="last")
+        if resolutions.empty:
+            resolutions = decisions
+        else:
+            resolutions = pd.concat([resolutions, decisions], ignore_index=True).drop_duplicates("conflict_id", keep="last")
+    unmapped_market = incoming.loc[incoming.get("market_mapping_status", pd.Series(index=incoming.index, dtype=str)).eq("UNMAPPED"), ["market_original", "district_original"]].drop_duplicates() if not incoming.empty else pd.DataFrame()
+    unmapped_variety = incoming.loc[incoming.get("variety_mapping_status", pd.Series(index=incoming.index, dtype=str)).eq("UNMAPPED"), ["variety_original", "commodity_original"]].drop_duplicates() if not incoming.empty else pd.DataFrame()
+    unmapped_commodity = incoming.loc[incoming.get("commodity_mapping_status", pd.Series(index=incoming.index, dtype=str)).ne("APPROVED"), ["commodity_original", "commodity_mapping_status"]].drop_duplicates() if not incoming.empty else pd.DataFrame()
+    from .anomaly_detection import detect_anomalies
+    report_data = master.copy()
+    report_data["arrival_date"] = pd.to_datetime(report_data.get("arrival_date"), errors="coerce")
+    anomalies = detect_anomalies(report_data, settings) if not report_data.empty else pd.DataFrame()
+    archive_dir = metadata_dir / "archive" / run_id
+    staging = root / "data" / "interim" / f".staging-{run_id}"
+    stage_reports = staging / "reports" / "data_quality"
+    stage_figures = staging / "reports" / "figures"
+    for directory in (stage_reports, stage_figures): directory.mkdir(parents=True, exist_ok=True)
+    staged: dict[Path, Path] = {}
+    def write_csv(frame: pd.DataFrame, target: Path) -> None:
+        temp = staging / target.relative_to(root)
+        temp.parent.mkdir(parents=True, exist_ok=True)
+        frame.to_csv(temp, index=False)
+        staged[temp] = target
+    master_export = master.copy()
+    master_export["arrival_date"] = pd.to_datetime(master_export.get("arrival_date"), errors="coerce").dt.strftime("%Y-%m-%d")
+    write_csv(master_export, master_path)
+    commodity_master_paths = {}
+    if "commodity" in master_export:
+        for commodity_name, group in master_export.groupby("commodity", dropna=False, sort=True):
+            commodity_slug = _commodity_slug(commodity_name)
+            commodity_path = processed_dir / "commodities" / f"{commodity_slug}_master.csv"
+            write_csv(group, commodity_path)
+            commodity_master_paths[str(commodity_name)] = str(commodity_path)
+    for commodity_key, alias_path in legacy_master_paths.items():
+        subset = master_export.loc[master_export.get("commodity", pd.Series(index=master_export.index, dtype=str)).astype(str).map(normalize_label).eq(commodity_key)]
+        if not subset.empty:
+            write_csv(subset, alias_path)
+    write_csv(master[master.validation_status.eq("Needs Review")], rejected_dir / "records_for_review.csv")
+    write_csv(master[master.validation_status.eq("Invalid")], rejected_dir / "invalid_records.csv")
+    write_csv(reconciled["sources"], source_path)
+    write_csv(manifest, manifest_path)
+    write_csv(history, history_path)
+    write_csv(conflicts, conflicts_path)
+    write_csv(resolutions, resolution_path)
+    write_csv(resolution_audit, resolution_audit_path)
+    write_csv(reconciled["potential"], review_dir / "potential_duplicates.csv")
+    labels = pd.concat([unmapped_market.assign(label_type="market"), unmapped_variety.assign(label_type="variety"), unmapped_commodity.assign(label_type="commodity")], ignore_index=True, sort=False)
+    write_csv(labels, report_dir / "unmapped_labels.csv")
+    report_path = generate(report_data, file_summary, pd.concat([reconciled["exact"], reconciled["conflicts"]], ignore_index=True, sort=False), anomalies,
+                           unmapped_market, unmapped_variety, stage_reports, stage_figures, settings, run_id,
+                           pd.DataFrame([{"run_id": run_id, "mode": mode, "timestamp": timestamp, **now_summary}]), unmapped_c=unmapped_commodity)
+    legacy_report_paths = _legacy_outputs(settings, root, "report")
+    for commodity_key, alias_path in legacy_report_paths.items():
+        if report_data.get("commodity", pd.Series(dtype=str)).astype(str).map(normalize_label).eq(commodity_key).any():
+            shutil.copy2(report_path, stage_reports / alias_path.name)
+    inc_report = stage_reports / "incremental_ingestion_report.xlsx"
+    before_labels = {field: set(old_master[field].dropna().astype(str)) if not old_master.empty and field in old_master else set() for field in ("commodity", "district", "market", "variety")}
+    create_incremental_report(inc_report, now_summary, inventory,
+        inventory[inventory.discovery_status.eq("unchanged") & ~inventory.processing_required], inventory[inventory.discovery_status.eq("modified")], reconciled, incoming, before_labels)
+    inc_summary_path = stage_reports / "incremental_ingestion_summary.json"
+    inc_summary_path.write_text(json.dumps(now_summary, indent=2), encoding="utf-8")
+    # Include all staged report files and figures in the same archive/commit flow.
+    for p in stage_reports.iterdir(): staged[p] = report_dir / p.name
+    for p in stage_figures.iterdir(): staged[p] = root / "reports" / "figures" / p.name
+    # Preserve old files, then replace atomically one-by-one. Roll back all replacements on failure.
+    archive_dir.mkdir(parents=True, exist_ok=True)
+    active_staged: dict[Path, Path] = {}
+    for temp, target in staged.items():
+        if target.exists() and filecmp.cmp(temp, target, shallow=False):
+            temp.unlink(missing_ok=True)
+        else:
+            active_staged[temp] = target
+    changed: list[Path] = []
+    backups: dict[Path, Path] = {}
+    try:
+        for target in active_staged.values():
+            if target.exists():
+                backup = archive_dir / target.relative_to(root)
+                backup.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(target, backup)
+                backups[target] = backup
+        for temp, target in active_staged.items():
+            target.parent.mkdir(parents=True, exist_ok=True)
+            last_error = None
+            for attempt in range(10):
+                try:
+                    os.replace(temp, target)
+                    changed.append(target)
+                    last_error = None
+                    break
+                except PermissionError as exc:
+                    last_error = exc
+                    time.sleep(0.4)
+            if last_error is not None:
+                # If a Windows watcher denies rename-over, try a direct copy after
+                # waiting for the transient handle to close. The archived backup
+                # remains available for rollback.
+                for attempt in range(10):
+                    try:
+                        shutil.copy2(temp, target)
+                        changed.append(target)
+                        temp.unlink(missing_ok=True)
+                        last_error = None
+                        break
+                    except PermissionError as exc:
+                        last_error = exc
+                        time.sleep(0.4)
+                if last_error is not None:
+                    raise last_error
+    except Exception:
+        for target in reversed(changed):
+            if target in backups:
+                restore_error = None
+                for _ in range(10):
+                    try:
+                        shutil.copy2(backups[target], target)
+                        restore_error = None
+                        break
+                    except PermissionError as exc:
+                        restore_error = exc
+                        time.sleep(0.4)
+                if restore_error is not None:
+                    raise RuntimeError(f"Failed to restore prior output {target}; backup remains at {backups[target]}") from restore_error
+            elif target.exists():
+                target.unlink()
+        raise
+    result = {**now_summary, "master_csv": str(master_path), "commodity_master_paths": commodity_master_paths, "conflicts_csv": str(conflicts_path),
+              "incremental_report": str(report_dir / "incremental_ingestion_report.xlsx"),
+              "provenance_csv": str(source_path)}
+    LOGGER.info("Managed pipeline complete: %s", json.dumps(result))
     return result

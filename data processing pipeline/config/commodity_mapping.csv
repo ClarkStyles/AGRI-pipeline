@@ -1,0 +1,4 @@
+original_commodity_name,standard_commodity_name,source_unit,standard_unit,conversion_factor,mapping_status,notes
+Potato,Potato,,,,pending,Unit not verified; do not convert
+Onion,Onion,,,,pending,Unit not verified; do not convert
+Tomato,Tomato,,,,pending,Unit not verified; do not convert

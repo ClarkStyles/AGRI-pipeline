@@ -22,8 +22,23 @@ def validate(frame: pd.DataFrame, settings: dict) -> tuple[pd.DataFrame, pd.Data
     add(out.min_price.notna() & out.max_price.notna() & out.min_price.gt(out.max_price), "min_price_exceeds_max_price")
     add(out.modal_price.notna() & out.min_price.notna() & out.max_price.notna() & ((out.modal_price < out.min_price) | (out.modal_price > out.max_price)), "modal_outside_min_max")
     rules = settings.get("validation", {})
-    add(out["modal_price"].lt(float(rules.get("min_price_inr_per_kg", 0.01))), "extremely_low_price_review")
-    add(out["modal_price"].gt(float(rules.get("max_price_inr_per_kg", 1000))), "extremely_high_price_review")
+    commodity_rules = rules.get("commodity_thresholds", {})
+    threshold_lookup = {" ".join(str(k).casefold().split()): v for k, v in commodity_rules.items()}
+    for pos, (_, row) in enumerate(out.iterrows()):
+        commodity_key = " ".join(str(row.get("commodity", "")).casefold().split())
+        thresholds = threshold_lookup.get(commodity_key, {})
+        if not thresholds:
+            continue
+        threshold_unit = str(thresholds.get("unit", ""))
+        row_unit = str(row.get("price_unit", ""))
+        if not threshold_unit or threshold_unit.casefold() != row_unit.casefold():
+            continue
+        minimum = thresholds.get("min_price")
+        maximum = thresholds.get("max_price")
+        if minimum not in (None, "") and pd.notna(row.modal_price) and row.modal_price < float(minimum):
+            flags[pos].append("extremely_low_price_review")
+        if maximum not in (None, "") and pd.notna(row.modal_price) and row.modal_price > float(maximum):
+            flags[pos].append("extremely_high_price_review")
     out["validation_flags"] = [";".join(x) for x in flags]
     out["validation_status"] = ["Invalid" if any(f.startswith(("missing", "negative", "min_price_exceeds")) for f in row) else ("Needs Review" if row else "Valid") for row in flags]
     duplicate_key = [c for c in KEY if c in out]

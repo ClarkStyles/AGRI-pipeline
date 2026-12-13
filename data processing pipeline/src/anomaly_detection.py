@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-SERIES = ["district", "market", "commodity", "variety"]
+SERIES = ["district", "market", "commodity", "variety", "price_unit"]
 
 
 def detect_anomalies(frame: pd.DataFrame, settings: dict) -> pd.DataFrame:

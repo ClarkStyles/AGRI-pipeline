@@ -2,10 +2,13 @@ config_version: "1.0"
 state: Assam
 commodity_filter: null
 district_filter: null
-price_unit: INR/kg
-unit_assumption: >-
-  Source prices were previously divided by 100 under the assumption that AGMARKNET
-  values were INR/quintal. INR/kg is the intended unit but has not been independently verified.
+unit_policy: >-
+  No commodity-wide unit is assumed. Source units and conversions are determined only
+  by explicit source columns and approved entries in commodity_mapping.csv.
+legacy_commodity_master_files:
+  Potato: assam_potato_master.csv
+legacy_commodity_report_files:
+  Potato: assam_potato_data_quality_report.xlsx
 columns:
   arrival_date: [arrival_date, arrival date, date, reported date]
   district: [district, district name]
@@ -17,11 +20,11 @@ columns:
   modal_price: [modal_price, modal price, modal price (rs/quintal), modal price (rs/kg)]
   state: [state, state name]
   source_record_id: [record_id, source_record_id, id]
+  source_unit: [price_unit, price unit, source unit, unit]
 validation:
   zero_price_severity: warning
-  min_price_inr_per_kg: 0.01
-  max_price_inr_per_kg: 1000
   modal_outside_range_severity: warning
+  commodity_thresholds: {}
 anomaly:
   iqr_multiplier: 1.5
   rolling_window: 7

@@ -1,10 +1,10 @@
 # Assam Agricultural Price Data Standardisation and Validation Pipeline
 
-Phase 1 builds an auditable, reproducible dataset for later forecasting and farmer decision support. It does not train forecasting models or alter suspicious source observations.
+Phase 1 builds auditable, reproducible agricultural market-price datasets for later forecasting and farmer decision support. It supports multiple commodities in the same source directory and does not train forecasting models or alter suspicious observations.
 
 ## Architecture
 
-`main.py` orchestrates CSV discovery, ingestion, type parsing, approved label mapping, structural and logical validation, duplicate detection, robust anomaly flags, coverage profiling, exports, charts, and an Excel workbook. Modules under `src/` isolate each stage. Raw files are read only.
+`main.py` orchestrates CSV discovery, ingestion, type parsing, approved label mapping, structural and logical validation, duplicate detection, robust anomaly flags, coverage profiling, exports, charts, and Excel workbooks. `src/incremental.py` adds file hashing, stable logical observation keys, reconciliation, provenance, conflict handling, and incremental reports. Raw files are read only.
 
 ## Installation
 
@@ -19,9 +19,19 @@ pip install -r requirements.txt
 
 ## Folders and input format
 
-Place the consolidated AGMARKNET CSV and/or district CSV files in `data/raw/`, or pass their existing directory with `--input`. The project workspace currently has four district files in `raw data/AGMARKET/`; run them with `python main.py --input "raw data/AGMARKET"`. The pipeline reads every CSV recursively and accepts common header variants such as `Arrival_Date`/`Date`, `Min_Price`/`Minimum Price`, and `Market`/`Market Name`. Required fields are arrival date, district, market, commodity, variety, and minimum, maximum, and modal prices. Optional state and source record identifiers are retained when present. Input rows that have missing values are not discarded.
+Place consolidated or district CSV files in `data/raw/`, or pass an existing directory with `--input`. The current workspace's Assam potato files are in `raw data/AGMARKET/`. The pipeline reads every CSV recursively and identifies commodity labels from the source rows. It accepts common header variants such as `Arrival_Date`/`Date`, `Min_Price`/`Minimum Price`, and `Market`/`Market Name`. Required fields are arrival date, district, market, commodity, variety, and minimum, maximum, and modal prices. Optional state, source record ID, and source unit are retained when present. Input rows with missing data are not silently discarded.
 
-The current source files were initially converted by dividing presumed INR/quintal values by 100. The configuration labels `INR/kg` as the intended unit while explicitly recording that this assumption is unverified. Values are not re-converted by this pipeline.
+The pipeline makes no global unit assumption. Original price values are retained in `min_price_source`, `max_price_source`, and `modal_price_source`; `source_unit_original` records a unit from the source, when present. Canonical prices are converted only for an approved commodity mapping with an explicitly identified source unit, standard unit, and conversion factor.
+
+## Adding commodities, units, and mappings
+
+`config/commodity_mapping.csv` contains `original_commodity_name`, `standard_commodity_name`, `source_unit`, `standard_unit`, `conversion_factor`, `mapping_status`, and `notes`. Add new labels with `mapping_status=pending` while names or units are under review. The pipeline still recognizes the source commodity label, keeps its original values, and does not convert its prices. An unknown or pending mapping is never auto-approved.
+
+After verifying a source unit and target unit, set the mapping to `approved` and specify the conversion factor from source prices to standard prices. For example, a verified conversion from INR/quintal to INR/kg can use factor `0.01`. If the source CSV has a unit column, configure its header alias under `columns.source_unit`; when its unit disagrees with the approved mapping, the row is left unconverted and marked `SOURCE_UNIT_MISMATCH`.
+
+`config/market_mapping.csv` and `config/variety_mapping.csv` remain separate, approved-only mappings. Add an optional `commodity` column to market mappings to scope a market label; variety mappings are matched by both source variety and commodity. This prevents a mapping decision for one commodity from changing another commodity's labels. New commodities require configuration rows only; no Python source edit is needed.
+
+Commodity-specific absolute validation bounds are configured in `config/settings.yaml` under `validation.commodity_thresholds`. Include a `unit` with any threshold; the rule only runs when the row has the same price unit. Structural checks such as negative prices and min/max ordering apply regardless of unit.
 
 ## Configuration and mappings
 
@@ -43,24 +53,39 @@ python main.py --input data/raw/
 python main.py --input path/to/one_district.csv
 python main.py --commodity Potato
 python main.py --district Kamrup
+python main.py --input "raw data/AGMARKET" --commodity Potato --mode full
+python main.py --input "raw data/AGMARKET" --commodity Potato --mode incremental
+python main.py --input "raw data/AGMARKET" --district Kamrup --commodity Potato --mode incremental
+python main.py --input "raw data/AGMARKET" --commodity Onion --mode incremental
 python main.py --report-only
+python main.py --resolve-conflicts
 pytest
 ```
 
-Filters limit records before export. `--report-only` rebuilds reports from the current processed master. Set `columns` aliases and mapping files for new source formats; new districts and commodities do not require code changes.
+`--mode incremental` is the default. It skips byte-identical files already processed for the requested commodity scope, processes new or modified files and missing commodity scopes, and reconciles records against the master. A run without `--commodity` processes all commodity rows in each selected file. `--commodity Onion` maintains Onion's ingestion scope independently; `--commodity Potato` does not mark Onion rows in a mixed file as processed. `--mode full` processes all rows in each selected file and carries forward master observations whose contributing source is no longer available. A commodity-scoped full run preserves other commodities already in the consolidated master. `--report-only` regenerates reports from the current consolidated master, with the legacy master as a fallback.
+
+### Conflict review and resolution
+
+`data/metadata/conflict_resolutions.csv` is the decision file. Run `--resolve-conflicts` to refresh it from the conflict queue, then set an explicit supported status and add notes for the selected `conflict_id`. Empty values and unknown statuses are not approvals. A subsequent full run reapplies the raw data and that saved decision. `Verified Incoming` selects the incoming price values; `Verified Existing`, `Both Valid`, and `Invalid Incoming` retain the current master values; `Invalid Existing` selects the incoming values as a replacement. Every explicit decision encountered during a run is recorded in `conflict_resolution_audit.csv`. Conflicts remain in the review dataset for traceability.
 
 ## Outputs
 
-- `data/processed/assam_potato_master.csv`: every ingested row with canonical and original labels plus validation findings.
+- `data/processed/assam_agricultural_master.csv`: consolidated master for all processed commodities.
+- `data/processed/commodities/<commodity>_master.csv`: separate master for each commodity.
+- `data/processed/assam_potato_master.csv`: compatibility output for existing potato workflows, configured through legacy output aliases.
 - `data/rejected/records_for_review.csv`: rows marked Needs Review; “rejected” means held for manual verification.
 - `data/rejected/invalid_records.csv`: structurally or logically invalid rows.
-- `reports/data_quality/assam_potato_data_quality_report.xlsx`: requested summary, coverage, duplicate, invalid, anomaly, unmapped-label, statistic, dictionary, and processing sheets.
+- `reports/data_quality/assam_agricultural_data_quality_report.xlsx`: commodity, district, market, variety, unit, and year summaries with validation, anomaly, coverage, and mapping sheets.
 - `reports/data_quality/pipeline_summary.json`: run ID, config version, row reconciliation, and assumption metadata.
 - `reports/data_quality/unmapped_labels.csv` and `reports/figures/*.png`.
-- Prior versions of replaced named outputs are copied to `reports/data_quality/archive/<run_id>/` before the next run.
+- `data/metadata/file_manifest.csv`: file hashes, paths, row counts, timestamps, and processing versions.
+- `data/metadata/observation_sources.csv`: record-to-file and source-row provenance, including duplicate contributing sources and source values.
+- `data/metadata/conflict_resolutions.csv`, `data/metadata/conflict_resolution_audit.csv`, and `data/metadata/ingestion_history.csv`.
+- `data/review/observation_conflicts.csv` and `data/review/potential_duplicates.csv`.
+- `reports/data_quality/incremental_ingestion_report.xlsx` and `incremental_ingestion_summary.json`, including commodity-scoped file processing and new commodity labels.
 
-Every execution generates a UTC run ID and logs to `logs/pipeline.log`. Each pipeline-generated `record_id` is deterministic with respect to the sorted input-file order and row order in that execution. `source_file` and `source_record_id` provide source traceability; source row number is used when a source identifier is absent.
+Every managed execution generates a unique UTC run ID and archives replaced files under `data/metadata/archive/<run_id>/`. Managed outputs are staged and validated; failed processing leaves the previous master untouched. Each logical observation ID includes normalized date, state, district, standard market, commodity, and standard variety. Price comparisons also require the same canonical price unit. Exact duplicate records link additional provenance without adding a master row. A price or unit conflict creates a pending review record; the current master value stays in place. Incomplete-key records are kept in potential-duplicate review and provenance. Source filenames, record IDs, row numbers, hashes, units, original prices, and source-value JSON remain auditable.
 
 ## Limitations
 
-The district CSVs supplied in `raw data/AGMARKET/` include prices at visibly different scales (including 100x differences in Bongaigaon) and the Kamrup observation with min 950, max 0, and modal 1000. These are flagged and retained for source verification. The pipeline does not infer or apply unit conversions. Header discovery is alias-based rather than a general fuzzy parser. Reporting gaps are descriptive only, and INR/kg remains an explicit unverified assumption.
+The supplied Assam district CSVs contain large price-scale differences, including Bongaigaon observations differing by roughly 100x, and a logically invalid Kamrup observation. They are preserved and flagged. The source files do not identify price units in their columns, so those prices remain unconverted and use `UNKNOWN` unless an approved mapping explicitly supplies unit metadata. Header discovery is alias-based rather than a general fuzzy parser. Reporting gaps are descriptive only. Full mode retains historical master rows whose contributing source file is unavailable; mapping changes to those carried-forward rows require re-ingestion of their source data.

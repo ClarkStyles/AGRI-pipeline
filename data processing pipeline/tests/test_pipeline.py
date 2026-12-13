@@ -12,8 +12,8 @@ def test_end_to_end_preserves_row_count_and_writes_outputs(tmp_path):
     pd.DataFrame(columns=["original_market_name", "standard_market_name", "district", "mapping_status", "notes"]).to_csv(tmp_path / "config/market_mapping.csv", index=False)
     pd.DataFrame(columns=["original_variety_name", "standard_variety_name", "commodity", "mapping_status", "notes"]).to_csv(tmp_path / "config/variety_mapping.csv", index=False)
     result = run_pipeline(tmp_path)
-    output = pd.read_csv(tmp_path / "data/processed/assam_potato_master.csv")
+    output = pd.read_csv(tmp_path / "data/processed/assam_agricultural_master.csv")
     assert result["input_records"] == len(output) == 2
     assert result["anomalies"] >= 1
-    assert (tmp_path / "reports/data_quality/assam_potato_data_quality_report.xlsx").exists()
+    assert (tmp_path / "reports/data_quality/assam_agricultural_data_quality_report.xlsx").exists()
     assert output.district_original.tolist() == ["Bongaigaon"] * 2
