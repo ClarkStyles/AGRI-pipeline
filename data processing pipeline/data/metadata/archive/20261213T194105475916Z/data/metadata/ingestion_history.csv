@@ -1,8 +1,0 @@
-run_id,execution_timestamp,execution_mode,commodity_scope,files_processed,input_record_count,processed_record_count,new_observation_count,exact_duplicate_count,conflicting_observation_count,potential_duplicate_count,invalid_record_count,master_record_count_before,master_record_count_after,config_version,reconciliation_status,needs_review_record_count
-20261213T183351773380Z,2026-12-13T18:33:51.773398+00:00,incremental,*,5,6448,6448,3329,0,0,3119,3120,0,3329,1.0,passed,
-20261213T183548922093Z,2026-12-13T18:35:48.922112+00:00,full,*,5,6448,6448,6445,0,3,0,1,3329,6445,1.0,passed,
-20261213T183645739928Z,2026-12-13T18:36:45.739946+00:00,incremental,*,0,6448,0,0,0,0,0,0,6445,6445,1.0,passed,
-20261213T185506319732Z,2026-12-13T18:55:06.319752+00:00,full,*,5,7700,7700,7700,0,0,0,1,6445,7705,1.0,passed,201.0
-20261213T191917408384Z,2026-12-13T19:19:17.408404+00:00,full,*,5,7700,7700,7700,0,0,0,1,7705,7705,1.0,passed,201
-20261213T192504632740Z,2026-12-13T19:25:04.632757+00:00,full,*,5,7699,7699,4371,3328,0,0,0,7705,7705,1.0,passed,201
-20261213T193930782849Z,2026-12-13T19:39:30.782867+00:00,full,*,5,7700,7700,7700,0,0,0,1,7705,7703,1.0,passed,201

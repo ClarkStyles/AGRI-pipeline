@@ -12,6 +12,8 @@ import yaml
 import pandas as pd
 
 from .anomaly_detection import detect_anomalies
+from .anomaly_approvals import (APPROVAL_COLUMNS, apply_anomaly_approvals,
+                                ensure_stable_record_ids, merge_anomaly_approvals)
 from .cleaning import clean_types
 from .ingestion import ingest
 from .quality_report import generate
@@ -67,6 +69,7 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
         unmapped_c = data.loc[data.get("commodity_mapping_status", pd.Series(index=data.index, dtype=str)).ne("APPROVED"), ["commodity_original", "commodity_mapping_status"]].drop_duplicates() if "commodity_mapping_status" in data else pd.DataFrame()
     else:
         data, unmapped_m, unmapped_v = standardize(data, root / "config", settings.get("unit_configuration"))
+        data = ensure_stable_record_ids(data)
         unmapped_c = data.loc[data.get("commodity_mapping_status", pd.Series(index=data.index, dtype=str)).ne("APPROVED"), ["commodity_original", "commodity_mapping_status"]].drop_duplicates()
     if commodity:
         data = data[data.commodity.astype(str).str.casefold().eq(commodity.casefold())].copy()
@@ -74,12 +77,12 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
         data = data[data.district.astype(str).str.casefold().eq(district.casefold())].copy()
     data, duplicates = validate(data, settings)
     anomalies = detect_anomalies(data, settings)
-    # Anomalies are review findings in addition to rule-based validation findings.
-    if not anomalies.empty:
-        anomaly_ids = set(anomalies.record_id.dropna().astype(str))
-        mask = data.record_id.astype(str).isin(anomaly_ids)
-        data.loc[mask & data.validation_status.eq("Valid"), "validation_status"] = "Needs Review"
-        data.loc[mask, "validation_flags"] = data.loc[mask, "validation_flags"].map(lambda x: (x + ";" if x else "") + "statistical_anomaly")
+    metadata_dir = root / "data" / "metadata"
+    metadata_dir.mkdir(parents=True, exist_ok=True)
+    approvals_path = metadata_dir / "statistical_anomaly_approvals.csv"
+    previous_approvals = _read_csv(approvals_path, APPROVAL_COLUMNS)
+    approvals = merge_anomaly_approvals(previous_approvals, anomalies)
+    data = apply_anomaly_approvals(data, anomalies, approvals)
     dirs = [root / "data" / x for x in ("interim", "processed", "rejected")]
     for path in dirs: path.mkdir(parents=True, exist_ok=True)
     report_dir = root / "reports" / "data_quality"; figure_dir = root / "reports" / "figures"
@@ -88,29 +91,33 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
                report_dir / "assam_agricultural_data_quality_report.xlsx", report_dir / "pipeline_summary.json", report_dir / "unmapped_labels.csv"]
     legacy_masters = _legacy_outputs(settings, root, "master")
     legacy_reports = _legacy_outputs(settings, root, "report")
-    existing = [p for p in outputs if p.exists()]
+    report_outputs = outputs[3:5] + [outputs[5]]
+    existing = [p for p in (report_outputs if report_only else outputs) if p.exists()]
     if existing:
         archive = report_dir / "archive" / run_id
         archive.mkdir(parents=True, exist_ok=True)
         for path in existing:
             shutil.copy2(path, archive / path.name)
-    data["arrival_date"] = data["arrival_date"].dt.strftime("%Y-%m-%d")
-    data.to_csv(outputs[0], index=False)
-    for commodity_key, alias_path in legacy_masters.items():
-        subset = data.loc[data.commodity.astype(str).map(normalize_label).eq(commodity_key)]
-        if not subset.empty:
-            subset.to_csv(alias_path, index=False)
-    data[data.validation_status.eq("Needs Review")].to_csv(outputs[1], index=False)
-    data[data.validation_status.eq("Invalid")].to_csv(outputs[2], index=False)
-    labels = pd.concat([unmapped_m.assign(label_type="market", original_label=unmapped_m.get("market_original", pd.Series(dtype=object))),
-                        unmapped_v.assign(label_type="variety", original_label=unmapped_v.get("variety_original", pd.Series(dtype=object)))], ignore_index=True, sort=False)
-    labels.to_csv(outputs[5], index=False)
+    if not report_only:
+        data["arrival_date"] = data["arrival_date"].dt.strftime("%Y-%m-%d")
+        data.to_csv(outputs[0], index=False)
+        for commodity_key, alias_path in legacy_masters.items():
+            subset = data.loc[data.commodity.astype(str).map(normalize_label).eq(commodity_key)]
+            if not subset.empty:
+                subset.to_csv(alias_path, index=False)
+        data[data.validation_status.eq("Needs Review")].to_csv(outputs[1], index=False)
+        data[data.validation_status.eq("Invalid")].to_csv(outputs[2], index=False)
+        labels = pd.concat([unmapped_m.assign(label_type="market", original_label=unmapped_m.get("market_original", pd.Series(dtype=object))),
+                            unmapped_v.assign(label_type="variety", original_label=unmapped_v.get("variety_original", pd.Series(dtype=object)))], ignore_index=True, sort=False)
+        labels.to_csv(outputs[5], index=False)
     data["arrival_date"] = pd.to_datetime(data["arrival_date"], errors="coerce")
     report = generate(data, files, duplicates, anomalies, unmapped_m, unmapped_v, report_dir, figure_dir, settings, run_id,
                       pd.DataFrame([{"stage": "pipeline", "run_id": run_id, "completed_at_utc": datetime.now(timezone.utc).isoformat(), "input_path": str(raw_input), "record_count": len(data)}]), unmapped_c=unmapped_c)
-    for commodity_key, alias_path in legacy_reports.items():
-        if data.commodity.astype(str).map(normalize_label).eq(commodity_key).any():
-            shutil.copy2(report, alias_path)
+    approvals.to_csv(approvals_path, index=False, columns=APPROVAL_COLUMNS)
+    if not report_only:
+        for commodity_key, alias_path in legacy_reports.items():
+            if data.commodity.astype(str).map(normalize_label).eq(commodity_key).any():
+                shutil.copy2(report, alias_path)
     result = {"run_id": run_id, "input_records": len(data), "valid": int(data.validation_status.eq("Valid").sum()),
               "needs_review": int(data.validation_status.eq("Needs Review").sum()), "invalid": int(data.validation_status.eq("Invalid").sum()),
               "anomalies": len(anomalies), "master_csv": str(outputs[0]), "report": str(report)}
@@ -138,6 +145,7 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     history_path = metadata_dir / "ingestion_history.csv"
     resolution_path = metadata_dir / "conflict_resolutions.csv"
     resolution_audit_path = metadata_dir / "conflict_resolution_audit.csv"
+    anomaly_approvals_path = metadata_dir / "statistical_anomaly_approvals.csv"
     conflicts_path = review_dir / "observation_conflicts.csv"
     old_manifest = _read_csv(manifest_path, MANIFEST_FIELDS)
     old_sources = _read_csv(source_path, SOURCE_FIELDS)
@@ -145,6 +153,7 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     old_conflicts = _read_csv(conflicts_path)
     prior_resolutions = _read_csv(resolution_path)
     resolution_audit = _read_csv(resolution_audit_path)
+    old_anomaly_approvals = _read_csv(anomaly_approvals_path, APPROVAL_COLUMNS)
     if resolve_conflicts:
         # Review-only operation: refresh the editable decision sheet without touching the master.
         conflicts = old_conflicts.copy()
@@ -337,6 +346,8 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     if mask.any():
         master.loc[mask & master.validation_status.eq("Valid"), "validation_status"] = "Needs Review"
         master.loc[mask, "validation_flags"] = master.loc[mask, "validation_flags"].map(lambda value: add_flag(value, "conflicting_observation_pending"))
+    anomaly_approvals = merge_anomaly_approvals(old_anomaly_approvals, anomalies)
+    master = apply_anomaly_approvals(master, anomalies, anomaly_approvals)
     row_counts = {}
     for _, item in inventory.iterrows():
         try:
@@ -440,6 +451,7 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     write_csv(conflicts, conflicts_path)
     write_csv(resolutions, resolution_path)
     write_csv(resolution_audit, resolution_audit_path)
+    write_csv(anomaly_approvals, anomaly_approvals_path)
     potential_export = reconciled["potential"]
     if potential_export.empty and len(potential_export.columns) == 0:
         potential_export = pd.DataFrame(columns=["classification", "record_id", "source_file", "source_path", "source_row_number", "reason", "incoming_record"])
@@ -469,6 +481,7 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     # Include all staged report files and figures in the same archive/commit flow.
     for p in stage_reports.iterdir(): staged[p] = report_dir / p.name
     for p in stage_figures.iterdir(): staged[p] = root / "reports" / "figures" / p.name
+    current_figure_names = {p.name for p in stage_figures.glob("*.png")}
     if (now_summary["output_valid_record_count"] + now_summary["output_needs_review_record_count"]
             + now_summary["output_invalid_record_count"] != now_summary["output_record_count"]):
         raise ValueError("Master validation-status counts do not reconcile")
@@ -478,6 +491,7 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
         str(rejected_dir / "invalid_records.csv"): now_summary["output_invalid_record_count"],
         str(conflicts_path): len(conflicts),
         str(manifest_path): len(manifest),
+        str(anomaly_approvals_path): len(anomaly_approvals),
     }
     for target, expected_count in expected_csv_counts.items():
         if staged_csv_counts.get(target) != expected_count:
@@ -544,6 +558,14 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
             elif target.exists():
                 target.unlink()
         raise
+    figure_root = root / "reports" / "figures"
+    for obsolete_figure in figure_root.glob("*.png"):
+        if obsolete_figure.name not in current_figure_names:
+            archived_figure = archive_dir / "reports" / "figures" / obsolete_figure.name
+            archived_figure.parent.mkdir(parents=True, exist_ok=True)
+            if not archived_figure.exists():
+                shutil.copy2(obsolete_figure, archived_figure)
+            obsolete_figure.unlink()
     result = {**now_summary, "master_csv": str(master_path), "commodity_master_paths": commodity_master_paths, "conflicts_csv": str(conflicts_path),
               "incremental_report": str(report_dir / "incremental_ingestion_report.xlsx"),
               "provenance_csv": str(source_path)}

@@ -45,7 +45,11 @@ To map a market, add its exact source spelling, chosen standard spelling, verifi
 
 The validator flags missing or unparsable dates and values, missing labels, negative/zero prices, inverted min/max, modal prices outside the range, and configured extreme values. Exact duplicate rows and repeated observation keys are flagged; conflicting observations stay in the output. IQR and centered rolling median/MAD checks run separately by district, market, commodity, and variety. Abrupt 10x and 100x price-scale changes are checked against nearby observations. Unusual magnitudes and scale changes are investigation signals only: the pipeline never changes a price or unit automatically.
 
-Coverage reports count observed rows by year and month. A district-year cell with no rows means no record was found in supplied files; it is not proof that a market failed to report. The files do not supply a reporting calendar, so confirmed missing reporting dates cannot be inferred. Price trends and plots summarize observations and may be affected by unit or source errors.
+Statistical anomaly decisions are kept in `data/metadata/statistical_anomaly_approvals.csv`, with exactly four columns: `source_csv_file`, stable `record_id`, `anomaly_type`, and `status`. New detections start as `Pending`. Change a status to `Approved` or `Rejected`; incremental runs and full rebuilds retain that decision. Approved anomalies can remain `Valid` only when structural and logical validation also passes. Their `statistical_anomaly` flag remains in the master. Pending and Rejected anomalies remain outside the trusted Valid dataset.
+
+Coverage reports count observed rows by year and month. A district-year cell with no rows means no record was found in supplied files; it is not proof that a market failed to report. The files do not supply a reporting calendar, so confirmed missing reporting dates cannot be inferred.
+
+The figure output is limited to two views: monthly median modal-price trends and market median comparisons. Historical trends default to district series; set `visualization.historical_trend.group_by` to `market` for market-level trends. Both charts accept commodity/date filters, and historical trends also accept district and market filters. Trend lines break at gaps longer than `visualization.max_gap_days` (60 days by default); no missing prices are interpolated. Market comparisons are calculated within each commodity and price unit, with optional commodity, district, and date filters under `visualization.market_comparison`.
 
 ## Run
 
@@ -83,9 +87,10 @@ The command `python main.py --input "raw data/AGMARKET" --mode full` reads only 
 - `data/rejected/invalid_records.csv`: structurally or logically invalid rows.
 - `reports/data_quality/assam_agricultural_data_quality_report.xlsx`: commodity, district, market, variety, unit, and year summaries with validation, anomaly, coverage, and mapping sheets.
 - `reports/data_quality/pipeline_summary.json`: run ID, config version, row reconciliation, and assumption metadata.
-- `reports/data_quality/unmapped_labels.csv` and `reports/figures/*.png`.
+- `reports/data_quality/unmapped_labels.csv` and the two retained chart types under `reports/figures/`.
 - `data/metadata/file_manifest.csv`: latest processed-file statistics by content and commodity scope, including total, successfully processed, invalid, needs-review, exact-duplicate, conflicting, and potential-duplicate row counts. Full rebuilds refresh these statistics even for unchanged source files. `data/metadata/ingestion_history.csv` retains the history of prior runs.
 - `data/metadata/observation_sources.csv`: record-to-file and source-row provenance, including duplicate contributing sources and source values.
+- `data/metadata/statistical_anomaly_approvals.csv`: persistent four-column decisions for IQR, Rolling MAD, and price-scale anomaly categories.
 - `data/metadata/conflict_resolutions.csv`, `data/metadata/conflict_resolution_audit.csv`, and `data/metadata/ingestion_history.csv`.
 - `data/review/observation_conflicts.csv` and `data/review/potential_duplicates.csv`.
 - `reports/data_quality/incremental_ingestion_report.xlsx` and `incremental_ingestion_summary.json`, including commodity-scoped file processing and new commodity labels.

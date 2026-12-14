@@ -59,7 +59,11 @@ def test_potato_onion_tomato_units_mappings_and_masters(tmp_path):
     assert result["master_record_count_after"] == 3
     run_pipeline(tmp_path, report_only=True)
     report_stats = pd.read_excel(tmp_path / "reports/data_quality/assam_agricultural_data_quality_report.xlsx", sheet_name="Price_Statistics")
-    assert report_stats.loc[report_stats.commodity.eq("Onion"), "mean"].iloc[0] == 10
+    # The synthetic one-row Onion observation is Needs Review under the configured
+    # threshold and is kept in its separate sheet under the default exclude policy.
+    assert not report_stats.commodity.eq("Onion").any()
+    review = pd.read_excel(tmp_path / "reports/data_quality/assam_agricultural_data_quality_report.xlsx", sheet_name="Needs_Review_Records")
+    assert review.loc[review.commodity.eq("Onion"), "modal_price"].iloc[0] == 10
 
 
 def test_unapproved_and_unknown_units_are_never_converted(tmp_path):

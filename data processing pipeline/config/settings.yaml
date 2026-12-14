@@ -39,3 +39,24 @@ anomaly:
   scale_ratio_threshold: 50.0
   scale_change_thresholds: [10, 100]
   scale_window: 7
+visualization:
+  max_gap_days: 60
+  needs_review_policy: exclude
+  rolling_window: 7
+  rolling_min_periods: 3
+  historical_trend:
+    group_by: district # or market; market level can be restricted by district/market.
+    commodity: null
+    district: null
+    market: null
+    start_date: null
+    end_date: null
+  market_comparison:
+    commodity: null
+    district: null
+    start_date: null
+    end_date: null
+  # Add a calendar only when the source/reporting schedule is verified.
+  # Each entry requires commodity, district, market, frequency and may set
+  # start_date/end_date. No daily schedule is assumed by default.
+  reporting_calendars: []

@@ -1,0 +1,40 @@
+{
+  "run_id": "20261214T053038Z",
+  "config_version": "1.0",
+  "input_records": 7699,
+  "output_records": 7699,
+  "reconciliation_passed": true,
+  "input_files": [
+    {
+      "source_file": "existing processed master",
+      "status": "report-only",
+      "input_rows": 7699,
+      "error": ""
+    }
+  ],
+  "valid_records": 7345,
+  "needs_review": 354,
+  "needs_review_records": 354,
+  "invalid_records": 0,
+  "anomaly_records": 354,
+  "commodities": [
+    "Potato"
+  ],
+  "price_units": [
+    "INR/quintal"
+  ],
+  "unit_policy": "AGMARKNET CSVs share one report format. A shared report-level unit and conversion may be applied only after the source report metadata verifies the unit. No price-magnitude inference or record-level unit correction is performed.",
+  "unit_configuration": {
+    "source_unit": "INR/quintal",
+    "standard_unit": "INR/quintal",
+    "conversion_factor": 1,
+    "verification_status": "verified",
+    "verification_evidence": "User confirmed the AGMARKNET report/download metadata states INR/quintal (2026-12-14)."
+  },
+  "valid_observations": 7345,
+  "needs_review_observations": 354,
+  "invalid_observations": 0,
+  "unclassified_observations": 0,
+  "needs_review_policy": "exclude",
+  "analytical_observation_count": 7345
+}
