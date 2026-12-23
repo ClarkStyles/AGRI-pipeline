@@ -8,7 +8,10 @@ CANONICAL_COLUMNS = [
     "min_price_source", "max_price_source", "modal_price_source", "source_unit_original",
     "source_unit", "standard_unit", "conversion_factor", "unit_conversion_status", "unit_assumption_status",
     "commodity_mapping_status", "price_unit", "logical_observation_key",
-    "source_file", "source_record_id", "validation_status", "validation_flags",
+    "source_file", "source_name", "source_row_number", "source_record_id", "arrival_quantity", "arrival_unit_original",
+    "rmc_market_name_original", "commodity_group_original", "source_remarks", "validation_status", "validation_flags",
 ]
 REQUIRED_SOURCE = ["arrival_date", "district", "market", "commodity", "variety", "min_price", "max_price", "modal_price"]
 PRICE_COLUMNS = ["min_price", "max_price", "modal_price"]
+
+

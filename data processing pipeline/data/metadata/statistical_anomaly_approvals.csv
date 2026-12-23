@@ -1,4 +1,661 @@
 source_csv_file,row_number,record_id,anomaly_type,status
+2021-2026 potato Jalander AMIU.xlsx,378,obs_07b1203c2add4f922cab0f30,IQR outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,455,obs_1b71ad06ee94b7a80e3a298a,Rolling MAD outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,58,obs_35873928a34969a4d7a2bb10,IQR outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,18,obs_7db67926fa90080a5ef62bfd,IQR outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,435,obs_865a10edd096b13febcc24f5,IQR outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,360,obs_a38c78962c7785fa0a68c6f0,IQR outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,221,obs_b31100db6fd4f6abf3b2ac91,IQR outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,221,obs_b31100db6fd4f6abf3b2ac91,Rolling MAD outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,248,obs_b804d9e4a98fb6133a58c3f8,IQR outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,219,obs_cd401654d742e531ba790d51,IQR outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,219,obs_cd401654d742e531ba790d51,Rolling MAD outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,405,obs_ce3cb4d890bf0f5ac80e7dba,IQR outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,212,obs_d44a5b098e43d9fc6237ea1b,IQR outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,227,obs_ef67ba15afd337198235b9d4,Rolling MAD outlier,Pending
+2021-2026 potato Jalander AMIU.xlsx,205,obs_fd1c5732cad49811e76cd6ab,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,451,obs_0576d3a7be1a01818be15afe,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,443,obs_09bca0d0ce84e0344aa02b2c,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,551,obs_0a2c8b18ddea886266f65f5d,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,836,obs_0c0d67eb39ed2591aefa39cd,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,836,obs_0c0d67eb39ed2591aefa39cd,Rolling MAD outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2038,obs_26d978d36a54cb8fb47ec878,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2045,obs_296aa3d83a87d44f41ce909e,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1157,obs_2a734f567d2d0baec747c468,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,580,obs_376d0fc50caaa3dd0819428e,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2468,obs_3fbd48046356391a04e9e5fd,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2468,obs_3fbd48046356391a04e9e5fd,Rolling MAD outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1603,obs_40a77b6e946df55a61b325bc,Rolling MAD outlier,Pending
+2021-2026 potato arga AMIU.xlsx,386,obs_437c55ddac5510c01d0c89b2,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2039,obs_43bc27bf09357715edf1a084,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2335,obs_4583f11259f152abb4445f52,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2053,obs_509addbc4e5136a519bbf6b0,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,151,obs_549d34607977bbef01da61d6,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,353,obs_569d19ba74e557a95d3406f1,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,27,obs_5c0eaed6759d4eb8ce543885,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,3,obs_5d0db1ae8bae267787a349e4,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,500,obs_5f2f183232fcddae8dc66c53,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,959,obs_60ecf302d099fbcff5c04e7a,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,44,obs_6472bf19099ca05c811c95aa,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2055,obs_6b4e95abf26b83016020a8ac,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1112,obs_725fb978015d541d15cac403,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,508,obs_72a3dcac4b50bef2117dd585,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2526,obs_7c83ec2f8ff2c7533646f741,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1166,obs_7d9ff24c8a034df33761702f,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1963,obs_80510d9c36c458868d676333,Rolling MAD outlier,Pending
+2021-2026 potato arga AMIU.xlsx,569,obs_83b5707bd864e57624dd2061,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1156,obs_8a090e4b2941412e8bba6146,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2031,obs_8a4da5bbc90119ef2c4690e6,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2222,obs_8dcce5dbf34a30789f2657c2,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2222,obs_8dcce5dbf34a30789f2657c2,Rolling MAD outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2483,obs_9732668594f453eec85144ed,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2485,obs_a10722f0d5ec74e8b9b06013,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1133,obs_aca1ea1c40a2dd3d3c96735a,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2,obs_b0b152bd387000b3b0a155c8,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2523,obs_b910da881fffe4915605968a,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1140,obs_bad163372dae1a245c30b38b,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1951,obs_bf335beafdcdb383dc306acb,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2025,obs_c64b55b96760b1d34c7ce05a,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2049,obs_c702d831ccfaac00f31c0ece,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,760,obs_c7e4dbced4a77ddb954de69c,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,12,obs_c90cc83ad08ea98f61be335e,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,51,obs_ca82d6e30ad1b392280cb2a9,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2044,obs_cd152deae8762d366440ecbf,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2048,obs_d84b6b69fef833844d85ad64,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,566,obs_e099fba4d46e70876318a651,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,4,obs_e1091d694b78ec1209c24ec5,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1801,obs_e25a18c2433449671ff33dc9,Rolling MAD outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1780,obs_e4bb5cba6e8cdc9b8b4e7456,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1780,obs_e4bb5cba6e8cdc9b8b4e7456,Rolling MAD outlier,Pending
+2021-2026 potato arga AMIU.xlsx,30,obs_e69bcfb215d166a25c36f6bb,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,1132,obs_e6d67284c27ea1e64776498e,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2027,obs_ea03fa59c348f0d8622c0006,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2313,obs_ed5be125f111b757bea50991,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2321,obs_eedd75be4d3bc02a3767165a,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,2309,obs_f06ca94aaa60744fb89b6671,IQR outlier,Pending
+2021-2026 potato arga AMIU.xlsx,7,obs_f9128b8a9efb1030c5f628b5,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1754,obs_01e9cee001b8399b8bc756c6,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3094,obs_023fa51944436bb21f24135f,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3168,obs_030ff5e4c41434ca7dbf065f,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3081,obs_0343b269cb10c66c7d598425,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3263,obs_0545f5f1d8d802cbb8451141,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,167,obs_05ae4575b868d35a4669479e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3224,obs_06e4849b187f85f7f33ff8b1,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3146,obs_08379a98128cffb756a33b6a,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3177,obs_0958b195ec8a1baa0d71289d,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3181,obs_096c69bc8090c6f86302393b,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1717,obs_09e1fad542378bbc889c343c,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3127,obs_09fa99ba5bd69a31ae08fc25,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,504,obs_0aefadc1ca461a0d0f0b564d,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3212,obs_0b155165bc1aafa5b411f553,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1933,obs_0bde44ef1494a6717c1d219d,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,1687,obs_0da685d202c72aa7ec645aa4,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,4562,obs_0dbaa23848c2e893a6b2cec3,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3222,obs_0ea67ea92077a826d21154bf,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3278,obs_0ff7237a424da9d1c1359368,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3087,obs_112c0f6cb4cbffe15adba017,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3213,obs_112fa479b43200e91ba9e9d3,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3213,obs_112fa479b43200e91ba9e9d3,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,1681,obs_120cb3912a5bc2ddc3c4f664,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3104,obs_123b585d107e8a2927cd66b4,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3098,obs_12c818e870f28ca1d9088970,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3185,obs_1403ebc8191859d9effea5ba,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3258,obs_140f3ef3e73d9c7441709b69,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3178,obs_1557c31b2c5fb2b5be73a225,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1686,obs_160360b9f11e4b67c41b9350,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,512,obs_16260000a4377917e08d3ac9,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3164,obs_17b1abbff0d275cb0f310704,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1869,obs_19192dbca49add7d5336f9f6,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1697,obs_1b523eb017bcd6286a93cf51,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,4528,obs_1be503a8fb83dbe0d7aa4936,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1813,obs_1da6c37d860a9cc1c897489f,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3202,obs_1e89ca6a5ff25b5f1668a1b0,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1863,obs_1f127bccfce1f90699e72ffb,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3257,obs_20b60bdc6058bd792767d854,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,537,obs_219c791d5a088f0eac80d42e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3163,obs_224bea8a22fe487a8f3a0ec7,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3221,obs_22abc72224b7a15fe196d24e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,4537,obs_23e368bb5e6950b5de4ae56c,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3140,obs_242056aed990fe7c2b45556a,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3176,obs_2651d06bbdd3a6a82870941f,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1771,obs_29dc801819efe1c1f9f8f9ab,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3097,obs_2bfdb0fff59f15cec65950e4,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3151,obs_2c83af8887a2f502763ef09c,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1685,obs_2caaff3d64c42e11bdd0363e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3159,obs_2de67ab63792b30bc880f3ff,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,150,obs_2e1871c0c5e7882a1128cfe4,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3148,obs_2e2fdd5cb410259322fe4a63,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3231,obs_2e487cc35844c7d8161ad669,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3059,obs_2f4243c8dab43cad42e41ebe,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3188,obs_3024a74a9c1d947a83a48d77,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,163,obs_309da664e192337c7faa119a,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1946,obs_346cd90ba51c9a10929cf46e,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3101,obs_347d39cb0406137ece9f244b,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3250,obs_34bd66889ba93bfa4b437f4c,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3138,obs_36941dec1615f85976e02429,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3078,obs_385b12da4421d77f1021caab,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1866,obs_3a1398a9574db07adfeaa479,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3199,obs_3a223480bff14bfc18d07bf6,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,170,obs_3bcaab0a78e00dffa6733084,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3108,obs_4016c08a62ba0fbfaadcf4bb,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3165,obs_427f820b23115b0fd1292c62,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3261,obs_431cfd14ec4a392542b37a3f,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3261,obs_431cfd14ec4a392542b37a3f,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3205,obs_450db5f3f59f8dd4ddf51472,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3130,obs_45b63030a4fc7fad54486058,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3139,obs_465c9def5683db8ad99112b7,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1840,obs_495c6d7cb7a67fbe666674dd,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3604,obs_4a2ef28812ac3dbee12cb968,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3144,obs_4c4ba5d11c0791f91a987921,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3225,obs_4c74bcfb2a67765b0a614925,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3066,obs_4da4dc3c133f792171997f2e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3066,obs_4da4dc3c133f792171997f2e,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,136,obs_4dc73a86d36967fe5ab8e7ce,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3076,obs_4f9b9d1c5725a3adc2a065c6,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3143,obs_5337597d0002028dcc225ed1,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3204,obs_547446165586018698d64f4b,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3216,obs_54b2acb95684ded7fad7d08a,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3079,obs_54bb8c5405244705a2575ed3,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1340,obs_55920ec6cfd739f8a46e2352,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3171,obs_571fd4f22e539dded9deade5,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1808,obs_5a061e64293b6c8a1fb5dcb8,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3158,obs_5a263026efceec67c62fa098,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3175,obs_5d4335d97acbd49e43ee4256,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,177,obs_5f0d364d19ff9a4ca2317e04,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,194,obs_5fb1a93e2a0eddc29cfdcf75,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,331,obs_611d6385ac47adb177b3cabc,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,4543,obs_61ee8c496f264c3b2918f6ad,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,634,obs_64e22c2e16e8b72ca0303c9e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,4481,obs_654c4c96ceb1e89d48ae1bf0,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3169,obs_679f5fa9b0771bcc8d59af7f,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3195,obs_68113f778ff600af6d27ae40,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3239,obs_6b1d39fe1abc1b1c910f03b4,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3115,obs_71f1acaa7dbb9f8d84802ffe,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3115,obs_71f1acaa7dbb9f8d84802ffe,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3192,obs_770db630b09065cc1970131c,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3092,obs_77793b47d8250231214b58ee,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3095,obs_78a9143deebfaaa5c6418ff7,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3259,obs_79927039f5437feeada57000,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3173,obs_79c56353b98e2b0a29664751,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3172,obs_79ca25a399d78de275270676,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3268,obs_7a71a8a90aa9bbc2a46cc2cd,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3245,obs_7b985ccd5b7311f091ed76da,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3109,obs_7ba9d7557ea9ff9bce2bfb4e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3109,obs_7ba9d7557ea9ff9bce2bfb4e,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3252,obs_7df002f2220a70cd1dd3f86a,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3201,obs_7f759e4aad67cc957cd98c7e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3201,obs_7f759e4aad67cc957cd98c7e,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,4328,obs_8005c7ea88fcaec21ec1ae60,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3186,obs_81047bb8fb538ab17360fd2d,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3272,obs_8110c49d32784dd70ae0abcb,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1795,obs_81bf16c028372cab0ae5a4ef,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3228,obs_82ac59b6c76c39a3655651dd,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3316,obs_82cffbca3556c7557f1c6b6e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1676,obs_8478879ae918246a5b89144f,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3129,obs_862e463aeefe239f9fa336c3,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3128,obs_86dc9c858f03abaf59fe8087,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,29,obs_8775709b04b99694d72d1ee9,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3085,obs_87e935e614b71c96ac1b83a2,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3155,obs_88190b27fca5bdfe506949a0,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1487,obs_89442be174fb2301f57e4620,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1487,obs_89442be174fb2301f57e4620,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,4561,obs_898af6f2362acf2a4b425f2f,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3208,obs_8ac7cc494bb374f540f90c2f,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3208,obs_8ac7cc494bb374f540f90c2f,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3096,obs_8b9b5224332e07bae5a7f64b,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3237,obs_8c448083703a1c6b75e84abe,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3289,obs_8ce1545e442d87f7d544a281,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3209,obs_8f2b246594ea17bf3dd9676e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3122,obs_91bf8b6877c567bbac78d1fd,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3280,obs_93318ac9d39fdbb155991e52,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1644,obs_93ca10cfdb7bbb473e9eef84,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,284,obs_952253fe2c20b9253800df03,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,284,obs_952253fe2c20b9253800df03,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3136,obs_9906b75174c81c67c6bbb64a,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3136,obs_9906b75174c81c67c6bbb64a,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3182,obs_99ebd2ef6570f938b22acef6,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3091,obs_9bf11c270ecc47be432ce094,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3215,obs_9c1b62d1fa275492ec6dcb00,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3170,obs_9cc1a1cb64f5a0e533d32180,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1677,obs_9d95fa43aee553c2bcd7f234,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3088,obs_9da09e1f98edca7d1e4c6d90,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3082,obs_9e77c5143e5d561f3cec0a4a,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3118,obs_9f1a04f1b894ed7343361385,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3118,obs_9f1a04f1b894ed7343361385,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3112,obs_a0304932b6599a3d66eae201,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3184,obs_a16c5d4fa96264e7e445ceb0,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3184,obs_a16c5d4fa96264e7e445ceb0,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3154,obs_a59aae64043a4f5c3033ca46,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3220,obs_a5f0a5ca0431ceb6dd89ad19,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,393,obs_a8940052fb07cf4acb411ffe,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1683,obs_a8982653178a6e5922ae56a6,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3282,obs_aad47c3c9f196724725959a4,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3214,obs_ab94fe365c21007a5675f836,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3251,obs_ac7b49686ac81dc8b26a5927,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,193,obs_ad3126ad1de20cc70e558271,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3156,obs_aec678fd800b0542da740c3e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1722,obs_b0d1b5ce834689beb7eac918,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3126,obs_b0d271be48eff636f93d49bf,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3126,obs_b0d271be48eff636f93d49bf,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,282,obs_b642c0bd02849a6748e9e510,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,4550,obs_b672dc74cc8ec96e3b93fbc7,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3219,obs_b8975d33754abf30526e02f0,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3160,obs_b8d0ecaafe6d3a45128d2453,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3093,obs_bdf3fb6b94a80ea63338fa11,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3145,obs_be833be601157ffe7cc46c73,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3145,obs_be833be601157ffe7cc46c73,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3197,obs_c069f1ca80a1d93c43e70543,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3100,obs_c0ec21ed6d1c98b191b15e9d,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3075,obs_c10ab169488816e27e64c7dc,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3157,obs_c18e8219466364f7726d0704,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3142,obs_c1cf13348f1e44abce183799,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3135,obs_c2cc2d624a1d39e0811aa2ab,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3086,obs_c3d45cb2a3603fcf074105e1,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,206,obs_c668f916d1e876c9a450cfca,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3368,obs_c80aa2beaeda82c58a94149e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3232,obs_c982c537fca3c7970df32434,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3232,obs_c982c537fca3c7970df32434,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,165,obs_cb1bd54f7c00c5e0b43cb5d1,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3193,obs_cb290be32071b6bac2e9c55b,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3084,obs_cbcb93ab8d267169add5350e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3153,obs_cc334a71535a56cee18600fc,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3119,obs_ce05d2bad5c772fd5f303b2a,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3006,obs_cf4ccaace4bb36e31758e1b5,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,4546,obs_d0941157a82303d649de6045,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,138,obs_d20dabce8f80fbbbdd23260f,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,245,obs_d3507794e19b00da1ec4bc05,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3103,obs_d3a5facd7ef743289672dfc5,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3103,obs_d3a5facd7ef743289672dfc5,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3099,obs_d54d31a8f42d4b2dd767b60e,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3162,obs_d557398df3d1c0c29d511946,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3125,obs_d7a01c6e1c49baa36287a599,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3149,obs_d82cda3a8949fece4bce838c,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3147,obs_db0d1015711d908a486c21fa,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3236,obs_dca52302fc6f4396f34c2ab9,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3229,obs_df1bc9a68dae4deb7387a899,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1689,obs_e1b2f81388c6390bd9b22113,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3134,obs_e262325ab1a54258ab6237bd,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3105,obs_e3f355788ea70455bc2ce521,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3247,obs_e409d3f02f24baa188016a84,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3106,obs_e49c829730665123e2bcecf0,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3114,obs_e5dfe867256bf87f66548d14,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3080,obs_e79af2ec8707283deae393ff,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,202,obs_e7b0f74784f44a05b30e4629,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3865,obs_e897ff7365a7de4b0aa082f4,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3227,obs_e8dd35a59a3ee018b1822a95,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,4427,obs_ec2f313976ab0534d24e170f,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,1748,obs_ec762a9f3aa5e86404b47869,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3203,obs_ee642adbc4138b11eba346e5,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3187,obs_ef703351b7a322f2ed0ab1c0,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3120,obs_f273c62bcfae7317513b8244,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3264,obs_f2aa07b04d690f392a741892,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3196,obs_f4dd2975aeb9ea89bb856411,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,4532,obs_f59ed3c28d371cfbcd679554,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3137,obs_f9493f0e9ca66ab4ed31c1b1,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3137,obs_f9493f0e9ca66ab4ed31c1b1,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3102,obs_f9fb3722bb6fcb6d6bde12dd,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3102,obs_f9fb3722bb6fcb6d6bde12dd,Rolling MAD outlier,Pending
+2021-2026 potato local AMIU.xlsx,3260,obs_fb0c0f951f22ecfdfe5b9ba7,IQR outlier,Pending
+2021-2026 potato local AMIU.xlsx,3270,obs_fb235d34477fd2805648e995,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12728,obs_005d709625b19c80df7a0abb,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12616,obs_005f9b45116cfcf1e840e879,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14080,obs_00c4e105618129cc207c9060,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,16634,obs_0244f622ee049b66003d47bd,Price Scale Anomaly,Pending
+2021-2026 potato west bengal AMIU.xlsx,10652,obs_025036dd8faefe02bd294d32,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12967,obs_0269b9ceeda8bc9f2373652f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12424,obs_0625bfdb5a81af4eff234683,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13958,obs_06a7fcfb79faf713beac01f4,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13958,obs_06a7fcfb79faf713beac01f4,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,5923,obs_0780542bf4694445b9684945,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,3998,obs_09dac43a742adc940862d651,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13866,obs_0a287952eec6db0be7cfb17a,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12315,obs_0a95962fefde66a733c9fbe7,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11,obs_0afb2e9ad8d1dba124348069,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12324,obs_0b95ecd68d43f7232a9b0282,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13787,obs_0bd415c21fdc020d4c399dae,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12578,obs_0c3d6dcce8e245ac14cd408c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11039,obs_0d089886861288827fb13ea5,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13982,obs_0d7045bf5265539be7f35142,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12552,obs_0e2f7c79d4ddd5099ed33cda,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,27,obs_0f5facbc8d9a5586bf597a31,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4071,obs_0f650a63c34e81770164e347,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4532,obs_0ff84b0f4d33cf039df788a1,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13262,obs_1012a373b88b10c6f16ed89d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12506,obs_10cac65c6d500b26db3787cc,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4736,obs_10e6abd2b50f92fe207d1f99,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13131,obs_1118efae271c5ef52d0566b9,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4546,obs_12cb8421829289cc0eff738a,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10462,obs_132487404da3b12085647f87,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10462,obs_132487404da3b12085647f87,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12509,obs_137898c3c598bc5d240ca11d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12444,obs_1584114f1a5d4f94930c5bc1,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13633,obs_15ab4ed4e333f9d73dae7d20,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12595,obs_1654add740dffc0ce00a4586,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13820,obs_18266fab767ba09a22064680,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13889,obs_18ee5467511c1e5b50224f5e,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12355,obs_198e264a3fc5a60f4d35c175,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13668,obs_1aa24010ab502e73662fa828,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13668,obs_1aa24010ab502e73662fa828,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13681,obs_1c429b20adfde25870be7690,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13666,obs_1cc6e11fc05919654e891245,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13671,obs_1daa3c3cb45f449c3562999d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,1157,obs_1dc14271a88a56d86b2a99c6,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13867,obs_1e44efdb8caa6a367a2279bc,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12530,obs_1e8a39000805006be52dbb47,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,16631,obs_1f29662210647dc98a0423c6,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4417,obs_216f8304dc61983bbbb9710b,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13665,obs_22e0e51776a15172db12c0d8,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12889,obs_2300a61f6e4745cc5c4ff74b,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12709,obs_231b5fbf54dccbe3a62d59cb,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13942,obs_239f60a546b8ee1e63b11f7f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14035,obs_23c9bed53e0856414ec9023d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14035,obs_23c9bed53e0856414ec9023d,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12771,obs_2468a823635e85539da8b46d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13739,obs_24783ea379cbcfe0e2772148,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,7360,obs_248e1d861196442a33818c43,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12601,obs_25ef1c63474cdfb12a757cdc,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13105,obs_2689c73c2fdde17555fe2180,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10520,obs_2763574235a2b2017184768f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11130,obs_27867373b9c6f11fa096e54f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12480,obs_28be2213c762f1dba98cb51c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4538,obs_29aed8477af04440736855cb,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,21,obs_2a1e101795d5292ad2d7bb5c,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10821,obs_2afd91ae8e2c4641eb009a72,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10376,obs_2d2a6ee0c0e339feb3d20c24,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13607,obs_2d38f42c8f85cc10dc375e20,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13781,obs_2d4b1ef53365e6ad79a276df,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,15881,obs_2dc41da2c7719336d1563614,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12996,obs_2fbb330c8c58a2ebc5f9c9ba,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13858,obs_2fe29be08ed4742680e567bc,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,430,obs_3073359fdcd86c37d03840d0,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,15325,obs_307e1d60d10c3300fb82cebf,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4033,obs_32840573bd37431260b6ddf6,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12200,obs_3363114763e7a89da2af633b,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12928,obs_3372d5bd2dfbbd2ad3b01181,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13983,obs_35cf5c68934c10b4aa4980ca,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14130,obs_37d5958ff9e02bfe23639009,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14130,obs_37d5958ff9e02bfe23639009,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4565,obs_388161dfecb94d6c5d908cf9,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13570,obs_39c85dd4dbd1137f67b20935,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12571,obs_3abf7345b832bf5a2b62145e,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4728,obs_3acc63276974f815d965a171,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11951,obs_3b097eefc4151e6528cc48c5,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14191,obs_3c946aa4560d7d35f6bbb5b5,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13625,obs_3c9988f710a53841134fc66f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10350,obs_3dcb938bd2fb593d912b4608,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10444,obs_3df1e3a5e9b77573fc248a19,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13997,obs_3fee18c6eec9cde0b39243a8,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12339,obs_4033ada75a012e91ee9027d4,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14788,obs_4091f2cf00cc6699e1c06d57,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,7507,obs_417f630df1e36a70cd612340,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13461,obs_43b9a8dd088006c5856f9d9f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4588,obs_443a5032ecf20abdbe638c3d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12431,obs_451d6e293f75f6e79e299175,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12791,obs_45e38364432a83a6b37962ef,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,16669,obs_47a5d281c862495403dec7e0,Price Scale Anomaly,Pending
+2021-2026 potato west bengal AMIU.xlsx,16669,obs_47a5d281c862495403dec7e0,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4073,obs_47cb1eb5b6b1a5ac119395c1,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13895,obs_4939bc9d2405685fa603d241,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13895,obs_4939bc9d2405685fa603d241,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13752,obs_4a0046d7b27ef4852f70454d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12469,obs_4b32fc7209d96680b201640a,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4776,obs_4b981e3ff90991655bbdedf0,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13379,obs_4d046cb8d7d9c1808ac2fb20,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13800,obs_4d34e411daac1cc430ad5a37,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13786,obs_4e367a7a0580062b796cb95d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13197,obs_50325b1101d6f6e3d46fcd1c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12,obs_51ae31bc0192bed1b5007253,Price Scale Anomaly,Pending
+2021-2026 potato west bengal AMIU.xlsx,12,obs_51ae31bc0192bed1b5007253,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11012,obs_527c5287c0f1c021ed0e8c41,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14169,obs_541c0bc47b15682fa788269f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13264,obs_546842b8d3846d8ea6ac93d1,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13231,obs_55d0962486e52b36538a705e,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,16632,obs_55ef63608d7f07d67b9efb7b,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12742,obs_562b9acab8c8213c0feaa1cb,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12680,obs_562f844177726d03f4ef0746,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13100,obs_57690759f3cc7f2dad3c0df5,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14012,obs_57cb5c9928790c02b1231a89,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4468,obs_58e039811246a754ee6a989c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13480,obs_58ff8a9dea07e2fd758ce79f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11624,obs_5a05d6518c0241f827c102bd,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12817,obs_5a0bb3532ce9b2553e28905a,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14552,obs_5a82c6505a41631dac7bde65,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12375,obs_5c25df388207e76b7e871345,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,5181,obs_5c46ed39d9a7c8ac9b5baa23,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,5181,obs_5c46ed39d9a7c8ac9b5baa23,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14063,obs_5d3b34331ecd2d931019aaf3,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13974,obs_5f388d8d86633211b3c58431,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13974,obs_5f388d8d86633211b3c58431,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14120,obs_6012b3df8e99f7af2d6da078,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,15635,obs_60de21f6e8cc7d7861faa36d,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13447,obs_63b60ad218e7e738a03a4d0b,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,8720,obs_646b30418f387ada1885d5c2,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,8720,obs_646b30418f387ada1885d5c2,Price Scale Anomaly,Pending
+2021-2026 potato west bengal AMIU.xlsx,12296,obs_64cccbcac25347ae2c3d09b8,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,15949,obs_65ecf3a7dd50cca1a2a25a60,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12434,obs_67db48e88cbf0ebc090cf849,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13556,obs_681e0b15946d551e463fb99c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12318,obs_6947ab7cc91d86bf354a9ff5,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13879,obs_69e96bb30445142d114e9bb3,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,226,obs_69fd8afb45615ffb45c3cf76,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13184,obs_6a04f1f696ecb6c2f2fc7661,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,8294,obs_6a314598548b1334f3680a72,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,715,obs_6a3c76f335745b185c33b4c8,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,1549,obs_6a4c0ff4b423363df8b7b8be,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,433,obs_6a9875e8358046102a9169a5,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,6484,obs_6aa432da098d99039a741f5a,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4558,obs_6caef9de0a02d8d6a95aaa96,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13860,obs_6d8c31582bd87232bb71578d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14548,obs_6d914fa3e1fe512f5fa6feff,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4415,obs_6db39aa7bb6b4050d20e34df,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,492,obs_6ddc7aafe7b09ea953924f89,Price Scale Anomaly,Pending
+2021-2026 potato west bengal AMIU.xlsx,14027,obs_6f7537315797b8f4b183d883,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14027,obs_6f7537315797b8f4b183d883,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12046,obs_701452d524cb449a79cc9462,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12330,obs_72606f8cea2f3d4fce02e5bd,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12717,obs_7372948e09c135dbcfd6e0f1,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,32,obs_761dec7c5c0a2d24fcbf67a9,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12906,obs_76852a3c7898e093ffba65b7,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14746,obs_770f894b46495f75c4c2deda,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13409,obs_7812689a1d7ca95acc090c6c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13560,obs_78adf7e9bd08eeb28f24b964,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12158,obs_7affb0226a83eb51fe7df05b,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,202,obs_7b2c647862dc1df35d9e585b,Price Scale Anomaly,Pending
+2021-2026 potato west bengal AMIU.xlsx,13493,obs_7ba1482ac4aa3e3dd0d12dd4,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4177,obs_7bba90949cd4e63d724ff983,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13713,obs_7ce0a06be122f3f7b6fec1b8,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4494,obs_7cfbf5ffe0339f1f4e4e60ee,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4016,obs_7d393324a27ecc4315dd44c0,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13082,obs_7eeb2413a9fc6863e2ae5a0d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13137,obs_7f8b65a27d8e94db7b4e7309,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,9986,obs_80aeb9a6fc4e716d7aac70e6,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11047,obs_821e7785dc8ee604fcdd68de,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11047,obs_821e7785dc8ee604fcdd68de,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13363,obs_8254bf38e96c88660ba6327c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14053,obs_830065c0efa376fc3d394c9d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13243,obs_8490413b90787e65f9ea3205,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12648,obs_849a7f673555938385640d53,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,7900,obs_84a91a7376a740db15dca9f2,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,1427,obs_8564ada1a359698c7058cfa3,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12443,obs_86737e57a9c62b33bd257fd5,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14148,obs_86e4931b44bc9de96d499a2c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13940,obs_8772589081b031a977fd4ff1,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12918,obs_87ddaa695a3e1fb18d5fdefe,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12579,obs_87e348a170bb21bf443a547a,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,1520,obs_88b44fa75e4fba3e9cbbf518,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12002,obs_89334560e750ba4bc9027e45,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13725,obs_89d779a0ff4fe9ad00cef93a,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10492,obs_8a4a2e79336ecbf05f8eb573,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4054,obs_8a745a0aba5940adef93c637,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10936,obs_8af05683463920db77eb5b7d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4710,obs_8b26e972d74207da708ffbaf,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4525,obs_8ba57b8949c803538cbb4990,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13615,obs_8bb2b49dbee95a17b21fba98,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12113,obs_8bddd64f8a03b1e848a67f47,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14007,obs_8c9ab0f14270377a390ade03,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4463,obs_8dc69176f9bdf6d886f94ece,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12212,obs_8dd317cb230191d44b84991b,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13976,obs_8f8692ce75585f28da1e4ceb,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13824,obs_8ff3605bdd7b2a890a89cfa6,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14014,obs_905670ad9b74b001e5520ec4,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,16246,obs_90a46d72a826108b8a47ec39,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13774,obs_920b99118f4bacd5e02e2ff7,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13890,obs_9254ee8564929d862faa2d60,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,614,obs_92e7df5eb073f694ab807b60,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,16441,obs_9334b3f192636ea4dad6c5ec,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4112,obs_93630b52f9c104ef62341e14,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12657,obs_9366ac90522d9f1c0262be9d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12525,obs_93ed4354abc815ec51545395,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4031,obs_953af97b484df412596e4a89,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4450,obs_95416235bacd54ad041700b9,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10306,obs_959e6419dc354312e41e4479,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12293,obs_976e1664eaaa75c8a47a1ca8,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13745,obs_98d1393190ff986cf71f7c11,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13381,obs_98e37f520bc39ba214bf1fca,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13937,obs_9a51ff95a3eda740612761c8,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13937,obs_9a51ff95a3eda740612761c8,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4650,obs_9ad17b1bd611b923f04d15b3,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12304,obs_9ae25016ef15226c81833ee3,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11027,obs_9ae526ef96aadb915c59366c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4501,obs_9ba135983afe1937d01244f5,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4819,obs_9cf30a09c69b734e8a2372dc,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14978,obs_9fb4471f20e7c3216766b6d9,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12540,obs_a03a2ed07f8963845b908ff6,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12666,obs_a134987812152fb57dc8e664,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13770,obs_a2136c240f20fd38fcf1c29f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13690,obs_a24e4915e49a2f17a9f50f56,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12370,obs_a30640563ffea8d0a515fbc9,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12370,obs_a30640563ffea8d0a515fbc9,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13850,obs_a33812de58f425a5b91f1d23,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4813,obs_a5af1ba2f52f8f2cdf4d6ee6,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13754,obs_a68b56f2043c572921ca552a,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4460,obs_a73d7d79539be0fa52104da1,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4151,obs_a7876a519b690087563e0b62,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4783,obs_aab347ecf37b95f496bfb2cf,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12495,obs_aebb2a72fa4076a1ebf590b4,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12564,obs_af7591c47ae9b1632c94c047,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13908,obs_b0777722c6d8a936603f3e38,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12685,obs_b0ea7e032344c6619b1318e1,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12063,obs_b167a0d99b6be93dfa11eb68,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4174,obs_b2ce24c81622777cc81226e7,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4079,obs_b2d5212bf0ed985ea89727c9,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13802,obs_b2d82342b451cb356cb98a05,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13650,obs_b3442bbcf700b07c01591a71,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,9426,obs_b4de9276f90d9d32f4fd61e2,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12282,obs_b546a798fb923147ab05dd3e,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14680,obs_b554f9cbe3f1520375ded2b8,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12390,obs_b56e24b9709218a86a80cc87,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,1362,obs_b69d3d1f47a176fb4da2867f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,9994,obs_b72268c3109c9166d7099c24,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,5241,obs_b7a408e902dd2766c5baed69,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13964,obs_b7eb17912d7b9b39c8221765,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13109,obs_b9e1482f0ebb0fa0b47df707,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12746,obs_ba2d631aa58d1addec8c7adc,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12746,obs_ba2d631aa58d1addec8c7adc,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12549,obs_bb92961767111c0f0bc61fe0,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10506,obs_bcaf0272ebe21a4b8e2a2ed0,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11970,obs_bcc00a41dbff405d91fdeb87,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,1158,obs_bcf3f200048fe98392791eb8,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13758,obs_bd51c9543ccfb70fe14edfaf,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,15264,obs_bd8f148653a1104bf200a0c0,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12357,obs_be281b01fe508eaedbf39abf,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12630,obs_be9a5056e5325ab8afe14bba,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,15247,obs_becb5a60db072063f157dcf2,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13697,obs_befeb4745fddfa3fa88bf94e,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4800,obs_bf1f53894b884bfb7fcdf5a9,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,8656,obs_c00c91edda9440c975211080,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4056,obs_c0abfa5cc168a05c2e231f32,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14075,obs_c0b3c8d49812da5caf6c9493,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14055,obs_c3a38e58c5446d9499c392fb,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12269,obs_c502ae801de33ff88b673f1e,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10561,obs_c6cc54f9296fb15099ce380e,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,1185,obs_c756edbca2ac7850e13e4f76,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12309,obs_c793187ebaa2996fbfb0681c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11427,obs_c7c4576255feba5323f05af6,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13932,obs_c87a1b47f2866fc2a592c460,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13932,obs_c87a1b47f2866fc2a592c460,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13506,obs_c89b25d66875cef745627f8f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10465,obs_c8cbf9d18e6717497b3a77c1,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12467,obs_c94ed9ff30dd3d9f9f943466,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12457,obs_c979846b11da51c70041bf9f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13947,obs_cadbbf2742c45ceed043bc47,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4605,obs_cc0dc18ee856524345c4edd1,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,175,obs_cc7a744113898a00728e686d,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,153,obs_ccb7fcf238f4aa261b1d500b,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13440,obs_cd30d26091e629226b205f72,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,8177,obs_cdbf053270cc73288a8aa8bc,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4857,obs_cdc5720c23f2e456ceb4f9e0,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13474,obs_cf19165afb0434545cbc0191,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14139,obs_d1233fea09424dd710dde670,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12497,obs_d1250585f7c9271fe1875f9f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,16479,obs_d2468cbdbf702788907dbdac,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13290,obs_d28f65e278b00c6d78fa5ea7,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,7512,obs_d35d34d145373e174e13b4b3,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12342,obs_d3805555dd58c620c333c73c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,5116,obs_d3a2ea6ca480e60250fd1929,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4716,obs_d3f3167246a939d513213f9f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4548,obs_d3fde9fbe2b6ec94fd30ea66,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,9861,obs_d59d398958eb060a1892669b,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10634,obs_d5e7d84553858afabe04dc50,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12377,obs_d6c97f8fd194a8581d0f6507,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14097,obs_d7b6ef89f135c625c5152f3d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13965,obs_d7ee86227a76417c17a658f3,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12402,obs_d8e15f157f0205b9b9bd8fd8,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,1680,obs_d987127ed66b28a59910e124,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12169,obs_da28a9c366db05b907493058,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,1175,obs_db05fe792e2f38a057f53feb,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13333,obs_dbac244db13633371d29f9d9,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12758,obs_dcecc691f3cacd13eee34014,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,5,obs_dd655dddca8d58687253d5bf,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13121,obs_de9d75231f7221656718feae,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12099,obs_e0485e63437824149aa83155,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13309,obs_e0bf4970969979b3941da8fe,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,8738,obs_e1274bc64fbc556e5a881d7b,Price Scale Anomaly,Pending
+2021-2026 potato west bengal AMIU.xlsx,7976,obs_e18665576099cddd033f69fa,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4909,obs_e380804e45716b62079ade83,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,3984,obs_e3c49b18f6cf90fd813e44cf,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13575,obs_e3f9f8dd3ca602f34978388d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11836,obs_e4197ee391c04b54f0527bc6,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11933,obs_e4354307dd9e882184146d34,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4132,obs_e4864f8c72a1419ffd923c83,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13967,obs_e53f2aac2ca7067256857c5e,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13948,obs_e56f60fa6f0b1e7f5ad5674f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12943,obs_e80914c0e617d603d13b291e,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,5831,obs_eb656f00f5d43bad8c561dfd,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13400,obs_ec64c0ef04f87d32dd4329bf,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4478,obs_ee9c8fe0f8e5c390539880ab,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12381,obs_eeacf1fa00eeea9d0a5b206f,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,15165,obs_eeb27c0d6ef4dd93b86f4675,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13532,obs_ef1e7522debed7995dbdd295,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12412,obs_ef52e0bcf7900ae31d6710eb,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,5733,obs_ef805be240c5bf228e618a81,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4439,obs_efd71c86822eeee87f8be17b,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,16060,obs_f03482b1ee16b20d837f78d8,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,8530,obs_f03f356e3501d1969d66d1d8,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4522,obs_f0ff3377c831d9fde8b3db31,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13573,obs_f1dec22a49e952b7c90644ce,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,14041,obs_f1decfa3cf17a20d9997fa0b,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,11730,obs_f29d9d3b04f785b360a9ee19,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13962,obs_f3205c2ca38327345dded5c0,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,15074,obs_f36a5f926303dd5a1a192709,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12633,obs_f4d52cc91da4c5677c929797,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,2557,obs_f5032475bf078eedc23ea04d,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12712,obs_f528e9cae14c2d8ff88416eb,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13508,obs_f6affa221a3d48e5c945b34d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,2347,obs_f6ee9010ab141bb3d68e2873,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13654,obs_f74b524cfe5104fb1827a74d,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12400,obs_f8328d4b9308af8789f04c0b,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12367,obs_f8e1effc58455a354004b273,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,4744,obs_f957d4e175135a37f9c91728,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13845,obs_f99bfc3c7631a8acd1ebfa0c,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,71,obs_fa1bac71ec81aae601b33ce7,Rolling MAD outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10433,obs_fa23c71b72ada528e31712fa,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13834,obs_fd294624c9c0adace0b4dbce,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,10459,obs_fd8cccb08e53eaabf75d5aa7,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13437,obs_fdfb4652a3208799ace39073,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,12708,obs_ff1198e0f6419b68f9bf1173,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,374,obs_ffcf8ec19a6a8b67de2e5609,IQR outlier,Pending
+2021-2026 potato west bengal AMIU.xlsx,13423,obs_ffded091f6e2f6d26587fde2,IQR outlier,Pending
 Potato 2012-2026 Cachar.csv,234,obs_2536e446f88011bcbb55292c,Rolling MAD outlier,Pending
 Potato 2012-2026 dibrugarh.csv,468,obs_00a5eae732f5ce2c9dd8dd90,IQR outlier,Pending
 Potato 2012-2026 dibrugarh.csv,598,obs_00c53339a83b83d3f0453c44,IQR outlier,Pending

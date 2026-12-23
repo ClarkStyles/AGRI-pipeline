@@ -15,7 +15,7 @@ from .anomaly_detection import detect_anomalies
 from .anomaly_approvals import (APPROVAL_COLUMNS, apply_anomaly_approvals,
                                 ensure_stable_record_ids, merge_anomaly_approvals)
 from .cleaning import clean_types
-from .ingestion import ingest
+from .ingestion import ingest, read_source
 from .quality_report import generate
 from .standardization import standardize
 from .validation import validate
@@ -177,7 +177,7 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
         return {"run_id": run_id, "conflict_count": len(conflicts), "conflict_review": str(conflicts_path), "master_unchanged": True}
     files = discover_files(input_path)
     if not files:
-        raise FileNotFoundError(f"No CSV input files found in {input_path}")
+        raise FileNotFoundError(f"No CSV or Excel input files found in {input_path}")
     inventory, file_status = scan_manifest(files, old_manifest)
     if mode not in {"full", "incremental"}:
         raise ValueError("mode must be 'full' or 'incremental'")
@@ -187,6 +187,19 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     source_master_path = master_path if master_path.exists() else next((path for path in legacy_master_paths.values() if path.exists()), master_path)
     old_master = pd.read_csv(source_master_path, dtype=object, keep_default_na=False) if source_master_path.exists() else pd.DataFrame()
     if not old_master.empty:
+        # Backfill provenance columns added after historical master files were built.
+        # This derives only source identity and worksheet/CSV row location from
+        # stored provenance; it does not alter observation values or prices.
+        if "source_name" not in old_master:
+            old_master["source_name"] = ""
+        missing_source_name = old_master["source_name"].fillna("").astype(str).str.strip().eq("")
+        old_master.loc[missing_source_name, "source_name"] = old_master.loc[missing_source_name, "source_file"].fillna("").astype(str).map(
+            lambda name: "AMIU" if Path(name).suffix.casefold() in {".xlsx", ".xlsm"} else "AGMARKNET")
+        if "source_row_number" not in old_master:
+            old_master["source_row_number"] = ""
+        missing_source_row = old_master["source_row_number"].fillna("").astype(str).str.strip().eq("")
+        if "_source_row" in old_master:
+            old_master.loc[missing_source_row, "source_row_number"] = old_master.loc[missing_source_row, "_source_row"]
         old_master["arrival_date"] = pd.to_datetime(old_master["arrival_date"], errors="coerce")
         for col in ("min_price", "max_price", "modal_price"):
             old_master[col] = pd.to_numeric(old_master[col], errors="coerce")
@@ -354,7 +367,7 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     row_counts = {}
     for _, item in inventory.iterrows():
         try:
-            row_counts[str(item.source_path)] = int(pd.read_csv(item.source_path, dtype=object).shape[0])
+            row_counts[str(item.source_path)] = int(len(read_source(Path(item.source_path), settings.get("columns", {}))))
         except Exception:
             row_counts[str(item.source_path)] = 0
     file_statistics: dict[str, dict[str, int]] = {}
@@ -574,3 +587,4 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
               "provenance_csv": str(source_path)}
     LOGGER.info("Managed pipeline complete: %s", json.dumps(result))
     return result
+

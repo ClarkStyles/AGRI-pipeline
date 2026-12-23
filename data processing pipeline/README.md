@@ -25,6 +25,12 @@ AGMARKNET files in the current input directory use the same report format, and t
 
 Original price values are retained in `min_price_source`, `max_price_source`, and `modal_price_source`; `source_unit_original` records a unit from the source row, when present. Unusual magnitudes and abrupt 10x/100x scale changes are review flags only; the pipeline never automatically corrects suspicious prices or units.
 
+### AMIU Excel inputs
+
+The managed pipeline accepts AGMARKNET CSV files and AMIU `.xlsx` workbooks in the same input directory tree. AMIU workbook sheets are selected by their report headers, not by workbook filename. The AMIU fields map into the existing canonical date, district, market, commodity type, variety, and price fields. Additional source details, including arrival quantity, arrival unit, RMC market, commodity group, and remarks, are retained in the consolidated master. `source_name`, `source_file`, and `source_row_number` identify the source; row 1 is the worksheet header, so the first observation is row 2.
+
+AMIU `UnitName` is preserved as source unit metadata and no price conversion is applied unless an explicit matching conversion is configured. The shared AGMARKNET unit configuration does not convert AMIU rows whose reported unit differs. The consolidated master remains `data/processed/assam_agricultural_master.csv` and contains observations from both formats; duplicate and conflict reconciliation remains active.
+
 ## Adding commodities, units, and mappings
 
 `config/commodity_mapping.csv` contains `original_commodity_name`, `standard_commodity_name`, `source_unit`, `standard_unit`, `conversion_factor`, `mapping_status`, and `notes`. Add new labels with `mapping_status=pending` while names or units are under review. The pipeline still recognizes the source commodity label, keeps its original values, and does not convert its prices. An unknown or pending mapping is never auto-approved.

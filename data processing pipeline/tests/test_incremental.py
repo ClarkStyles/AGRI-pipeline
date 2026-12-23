@@ -45,6 +45,40 @@ def test_incremental_repeat_is_idempotent_and_tracks_provenance(tmp_path):
     assert sources.source_row_number.tolist() == [2, 3]
 
 
+def test_full_pipeline_consolidates_amiu_xlsx_and_agmarknet_csv(tmp_path):
+    root, raw = _project(tmp_path)
+    _write(raw / "market_prices.csv", [_row()])
+    workbook = raw / "amiu-potato.xlsx"
+    with pd.ExcelWriter(workbook, engine="openpyxl") as writer:
+        pd.DataFrame({"info": ["not the report"]}).to_excel(writer, sheet_name="Notes", index=False)
+        pd.DataFrame({
+            "MarketDate": ["02/01/2025"], "DistrictName": ["Barpeta"], "RMCMarketName": ["Barpeta RMC"],
+            "MarketName": ["Market A"], "CommodityGroupName": ["Vegetables"], "CommodityTypeName": ["Potato(Jalander)"],
+            "CommodityVarietyName": ["Jyoti"], "MinAmt": [100], "MaxAmt": [200], "ModalAmt": [150],
+            "ArrivalQty": [12], "UnitName": ["Quintal"], "Remarks": [""],
+        }).to_excel(writer, sheet_name="VwCommodityTransaction", index=False)
+    result = run_managed_pipeline(root, raw, "full")
+    master = pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
+    assert result["input_record_count"] == 2
+    assert len(master) == 2
+    amiu = master.loc[master.source_name.eq("AMIU")].iloc[0]
+    assert amiu.source_file == workbook.name
+    assert amiu.source_row_number == 2
+    assert amiu.commodity_original == "Potato(Jalander)"
+    assert amiu.variety_original == "Jyoti"
+    assert amiu.source_unit_original == "Quintal"
+    assert amiu.arrival_unit_original == "Quintal"
+    assert amiu.modal_price_source == 150
+    assert amiu.modal_price == 150
+    assert set(master.source_name) == {"AMIU", "AGMARKNET"}
+    second = run_managed_pipeline(root, raw, "full")
+    repeated = pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
+    assert second["master_record_count_after"] == 2
+    assert len(repeated) == 2
+    assert repeated.source_name.notna().all()
+    assert repeated.source_row_number.notna().all()
+
+
 def test_same_rows_in_differently_named_files_are_exact_duplicates(tmp_path):
     root, raw = _project(tmp_path)
     rows = [_row(), _row("2025-01-02")]
