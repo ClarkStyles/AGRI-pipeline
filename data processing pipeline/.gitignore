@@ -1,17 +1,33 @@
+# Python and test artifacts
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 venv/
 .venv/
-data/raw/*
-!data/raw/.gitkeep
-data/interim/*
-data/processed/*
-data/rejected/*
-logs/*.log
-reports/figures/*.png
-reports/data_quality/*.xlsx
-reports/data_quality/*.json
-reports/data_quality/*.csv
-data/metadeta/archieve/*
-data/metadata/observation_sources.*
+
+# Local source datasets and generated pipeline outputs
+/raw data/
+/data/raw/*
+!/data/raw/.gitkeep
+/data/interim/
+/data/processed/
+/data/rejected/
+/data/metadata/archive/
+/data/metadata/file_manifest.csv
+/data/metadata/ingestion_history.csv
+/data/metadata/observation_sources.csv
+/data/review/observation_conflicts.csv
+/data/review/potential_duplicates.csv
+/reports/
+/logs/
+
+# Local editor and operating system files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.bak
