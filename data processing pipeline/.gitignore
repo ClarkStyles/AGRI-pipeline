@@ -14,3 +14,4 @@ reports/data_quality/*.xlsx
 reports/data_quality/*.json
 reports/data_quality/*.csv
 data/metadeta/archieve/*
+data/metadata/observation_sources.*
