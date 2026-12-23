@@ -2,13 +2,14 @@ from pathlib import Path
 
 import pandas as pd
 
+from src.anomaly_approvals import merge_anomaly_approvals
 from src.pipeline import run_managed_pipeline
 from src.profiling import prepare_analytical_data
 
 
 HEADERS = ["Arrival_Date", "State", "District", "Market", "Commodity", "Variety",
            "Min_Price", "Max_Price", "Modal_Price"]
-APPROVAL_COLUMNS = ["source_csv_file", "record_id", "anomaly_type", "status"]
+APPROVAL_COLUMNS = ["source_csv_file", "row_number", "record_id", "anomaly_type", "status"]
 
 
 def _project(root: Path) -> tuple[Path, Path]:
@@ -52,6 +53,8 @@ def test_approval_decision_persists_incrementally_and_through_full_rebuild(tmp_p
     assert list(approvals.columns) == APPROVAL_COLUMNS
     assert set(approvals.status) == {"Pending"}
     high_id = _master(root).loc[lambda data: data.modal_price.eq(1000), "record_id"].iloc[0]
+    high_decisions = approvals.loc[approvals.record_id.eq(high_id)]
+    assert set(high_decisions.row_number.astype(int)) == {9}  # Header is row 1.
     assert approvals.loc[approvals.record_id.eq(high_id), "anomaly_type"].nunique() >= 1
     pending_trusted, *_ = prepare_analytical_data(_master(root))
     assert high_id not in set(pending_trusted.record_id)
@@ -61,15 +64,23 @@ def test_approval_decision_persists_incrementally_and_through_full_rebuild(tmp_p
     run_managed_pipeline(root, raw, "incremental")
     incremental_approvals = pd.read_csv(approvals_path)
     assert set(incremental_approvals.loc[incremental_approvals.record_id.eq(high_id), "status"]) == {"Approved"}
+    assert set(incremental_approvals.loc[incremental_approvals.record_id.eq(high_id), "row_number"]) == {9}
     approved_row = _master(root).loc[lambda data: data.record_id.eq(high_id)].iloc[0]
     assert approved_row.validation_status == "Valid"
     assert "statistical_anomaly" in approved_row.validation_flags
     approved_trusted, *_ = prepare_analytical_data(_master(root))
     assert high_id in set(approved_trusted.record_id)
 
+    # Insert a raw record before the anomaly. Row numbering must follow the
+    # original source CSV while the logical record ID and decision stay stable.
+    rows = _price_rows()
+    rows.insert(0, ["2025-02-01", "Assam", "Kamrup", "Mandi A", "Potato", "FAQ", 1, 2000, 10])
+    pd.DataFrame(rows, columns=HEADERS).to_csv(raw / "prices.csv", index=False)
     run_managed_pipeline(root, raw, "full")
     rebuilt_approvals = pd.read_csv(approvals_path)
     assert set(rebuilt_approvals.loc[rebuilt_approvals.record_id.eq(high_id), "status"]) == {"Approved"}
+    assert set(rebuilt_approvals.loc[rebuilt_approvals.record_id.eq(high_id), "row_number"]) == {10}
+    assert not rebuilt_approvals.duplicated(["record_id", "anomaly_type"]).any()
     rebuilt_row = _master(root).loc[lambda data: data.record_id.eq(high_id)].iloc[0]
     assert rebuilt_row.validation_status == "Valid"
     assert "statistical_anomaly" in rebuilt_row.validation_flags
@@ -92,6 +103,7 @@ def test_pending_and_rejected_stay_out_and_approval_does_not_override_invalid(tm
     approvals = pd.read_csv(_approvals(root))
     high_id = _master(root).loc[lambda data: data.modal_price.eq(-1000), "record_id"].iloc[0]
     assert set(approvals.loc[approvals.record_id.eq(high_id), "status"]) == {"Pending"}
+    assert set(approvals.loc[approvals.record_id.eq(high_id), "row_number"]) == {9}
 
     approvals.loc[approvals.record_id.eq(high_id), "status"] = "Approved"
     approvals.to_csv(_approvals(root), index=False)
@@ -107,3 +119,25 @@ def test_pending_and_rejected_stay_out_and_approval_does_not_override_invalid(tm
     run_managed_pipeline(root, raw, "incremental")
     assert set(pd.read_csv(_approvals(root)).loc[lambda data: data.record_id.eq(high_id), "status"]) == {"Rejected"}
     assert _master(root).loc[lambda data: data.record_id.eq(high_id), "validation_status"].iloc[0] == "Invalid"
+
+
+def test_ambiguous_source_rows_are_left_blank_and_flagged(caplog):
+    existing = pd.DataFrame([{
+        "source_csv_file": "prices.csv", "row_number": 7, "record_id": "obs_stable",
+        "anomaly_type": "IQR outlier", "status": "Approved",
+    }])
+    anomalies = pd.DataFrame([{
+        "source_file": "prices.csv", "record_id": "obs_stable",
+        "anomaly_type": "modal_price_statistical_outlier", "detection_method": "IQR",
+    }])
+    provenance = pd.DataFrame([
+        {"record_id": "obs_stable", "source_filename": "prices.csv", "source_path": "raw/prices.csv", "source_file_hash": "active", "source_row_number": 7},
+        {"record_id": "obs_stable", "source_filename": "prices.csv", "source_path": "raw/prices.csv", "source_file_hash": "active", "source_row_number": 8},
+    ])
+    current_files = pd.DataFrame([{"source_filename": "prices.csv", "source_path": "raw/prices.csv", "file_hash": "active"}])
+    with caplog.at_level("WARNING"):
+        approvals = merge_anomaly_approvals(existing, anomalies, provenance, current_files)
+    assert list(approvals.columns) == APPROVAL_COLUMNS
+    assert approvals.loc[0, "row_number"] == ""
+    assert approvals.loc[0, "status"] == "Approved"
+    assert "for investigation" in caplog.text

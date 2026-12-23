@@ -33,9 +33,9 @@ validation:
   modal_outside_range_severity: warning
   commodity_thresholds: {}
 anomaly:
-  iqr_multiplier: 1.5
+  iqr_multiplier: 2.5
   rolling_window: 7
-  rolling_mad_threshold: 6.0
+  rolling_mad_threshold: 8.0
   scale_ratio_threshold: 50.0
   scale_change_thresholds: [10, 100]
   scale_window: 7

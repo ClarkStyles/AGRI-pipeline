@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 
 import pandas as pd
 
 from .incremental import observation_key, stable_record_id
 
-APPROVAL_COLUMNS = ["source_csv_file", "record_id", "anomaly_type", "status"]
+LOGGER = logging.getLogger(__name__)
+APPROVAL_COLUMNS = ["source_csv_file", "row_number", "record_id", "anomaly_type", "status"]
 APPROVAL_STATUSES = {"Pending", "Approved", "Rejected"}
 
 
@@ -43,8 +45,62 @@ def anomaly_categories(anomaly: pd.Series) -> list[str]:
     return categories
 
 
-def merge_anomaly_approvals(existing: pd.DataFrame, anomalies: pd.DataFrame) -> pd.DataFrame:
-    """Add newly detected categories as Pending and retain all saved decisions."""
+def _current_locations(provenance: pd.DataFrame | None,
+                       current_files: pd.DataFrame | None) -> dict[str, set[tuple[str, str]]]:
+    if provenance is None:
+        return {}
+    sources = provenance.copy()
+    if current_files is not None:
+        if not current_files.empty and {"source_path", "file_hash"}.issubset(current_files.columns):
+            active = {(str(row.source_path), str(row.file_hash)): str(row.get("source_filename", ""))
+                      for _, row in current_files.iterrows()}
+            if not {"source_path", "source_file_hash"}.issubset(sources.columns):
+                return {}
+            sources = sources.loc[[
+                (str(row.source_path), str(row.source_file_hash)) in active
+                for _, row in sources.iterrows()
+            ]].copy()
+            sources["_approval_filename"] = [
+                active.get((str(row.source_path), str(row.source_file_hash)), "")
+                for _, row in sources.iterrows()
+            ]
+        else:
+            sources = sources.iloc[0:0].copy()
+    else:
+        sources["_approval_filename"] = sources.get("source_filename", sources.get("source_file", ""))
+    row_column = "source_row_number" if "source_row_number" in sources else "_source_row"
+    if "record_id" not in sources or row_column not in sources:
+        return {}
+    locations: dict[str, set[tuple[str, str]]] = {}
+    for _, row in sources.iterrows():
+        record_id = str(row.get("record_id", "")).strip()
+        filename = str(row.get("_approval_filename", "")).strip()
+        raw_row = str(row.get(row_column, "")).strip()
+        try:
+            number = int(float(raw_row))
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if not record_id or not filename or number < 2:
+            continue
+        locations.setdefault(record_id, set()).add((filename, str(number)))
+    return locations
+
+
+def _resolve_location(record_id: str, preferred_filename: str,
+                      locations: dict[str, set[tuple[str, str]]]) -> tuple[str, str] | None:
+    candidates = locations.get(record_id, set())
+    if not candidates:
+        return None
+    preferred = {(filename, number) for filename, number in candidates
+                 if filename.casefold() == preferred_filename.casefold()}
+    selected = preferred if preferred else candidates
+    return next(iter(selected)) if len(selected) == 1 else None
+
+
+def merge_anomaly_approvals(existing: pd.DataFrame, anomalies: pd.DataFrame,
+                            provenance: pd.DataFrame | None = None,
+                            current_files: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Add new detections as Pending, retain decisions, and refresh source rows."""
     current = existing.copy()
     for column in APPROVAL_COLUMNS:
         if column not in current:
@@ -63,6 +119,8 @@ def merge_anomaly_approvals(existing: pd.DataFrame, anomalies: pd.DataFrame) -> 
             decisions[key] = row.status
     filenames = { (row.record_id.strip(), row.anomaly_type.strip()): row.source_csv_file.strip()
                   for _, row in current.iterrows() }
+    row_numbers = {(row.record_id.strip(), row.anomaly_type.strip()): row.row_number.strip()
+                   for _, row in current.iterrows()}
     detected: dict[tuple[str, str], str] = {}
     for _, anomaly in anomalies.iterrows():
         record_id = str(anomaly.get("record_id", "") or "").strip()
@@ -73,9 +131,24 @@ def merge_anomaly_approvals(existing: pd.DataFrame, anomalies: pd.DataFrame) -> 
             key = (record_id, category)
             detected[key] = source_file or filenames.get(key, "")
             decisions.setdefault(key, "Pending")
-    rows = [{"source_csv_file": detected.get(key, filenames.get(key, "")),
-             "record_id": key[0], "anomaly_type": key[1], "status": status}
-            for key, status in decisions.items()]
+    locations = _current_locations(provenance, current_files)
+    refresh_locations = provenance is not None
+    rows = []
+    unresolved = 0
+    for key, status in decisions.items():
+        filename = detected.get(key, filenames.get(key, ""))
+        row_number = row_numbers.get(key, "")
+        if refresh_locations:
+            location = _resolve_location(key[0], filename, locations)
+            if location is None:
+                row_number = ""
+                unresolved += 1
+            else:
+                filename, row_number = location
+        rows.append({"source_csv_file": filename, "row_number": row_number,
+                     "record_id": key[0], "anomaly_type": key[1], "status": status})
+    if unresolved:
+        LOGGER.warning("Could not match %d anomaly approval row number(s) to one current source row; row_number left blank for investigation", unresolved)
     if not rows:
         return pd.DataFrame(columns=APPROVAL_COLUMNS)
     return pd.DataFrame(rows, columns=APPROVAL_COLUMNS).sort_values(

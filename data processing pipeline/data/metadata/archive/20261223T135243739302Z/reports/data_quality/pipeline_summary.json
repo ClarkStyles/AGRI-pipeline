@@ -1,0 +1,130 @@
+{
+  "run_id": "20261223T134754724994Z",
+  "config_version": "1.0",
+  "input_records": 15459,
+  "output_records": 15459,
+  "reconciliation_passed": true,
+  "input_files": [
+    {
+      "source_file": "potato 2012 - 2026 kamrup.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\potato 2012 - 2026 kamrup.csv",
+      "file_hash": "0769bb192b7de7dcb2b6fcb208ca0288a556bcc6155235937064b0c2542e1672",
+      "status": "processed",
+      "input_rows": 3328,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2012-2026 barpeta.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\potato 2012-2026 barpeta.csv",
+      "file_hash": "0d9b6d8fa8d809440951d848caa67e98910dad6859ca8087a8d3f3de9570f5a8",
+      "status": "processed",
+      "input_rows": 2596,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2012-2026 bongaigaon.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\potato 2012-2026 bongaigaon.csv",
+      "file_hash": "38e29327c55abf331a434280e88edec10bd373239f48ee3a064156870c519aca",
+      "status": "processed",
+      "input_rows": 1260,
+      "error": ""
+    },
+    {
+      "source_file": "Potato 2012-2026 Cachar.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\Potato 2012-2026 Cachar.csv",
+      "file_hash": "063883a20f7b6814bd22fa29ff02c86f32653f1a6a9d0bd401e79529128e7c6e",
+      "status": "processed",
+      "input_rows": 406,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2012-2026 dhemaji.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\potato 2012-2026 dhemaji.csv",
+      "file_hash": "63af30ffcb1c6b0fac16ff69b944b2455306188185740880ddfdd9c83f780325",
+      "status": "processed",
+      "input_rows": 133,
+      "error": ""
+    },
+    {
+      "source_file": "Potato 2012-2026 dibrugarh.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\Potato 2012-2026 dibrugarh.csv",
+      "file_hash": "5efd5ae5fb8d85d1ecad7112ef8379fc5c193100fc552f1ea5344760a2f17ae1",
+      "status": "processed",
+      "input_rows": 1132,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2012-2026 nalbari.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\potato 2012-2026 nalbari.csv",
+      "file_hash": "09284e9d05350116c697b95d1489b0c2317424d7953b83275d71a5f41cc46d68",
+      "status": "processed",
+      "input_rows": 382,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2021-2026 Golaghat.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\potato 2021-2026 Golaghat.csv",
+      "file_hash": "1a748e5fa39ac8e40108fcb4580428da10eb6d193faa9c8347bcbd62785216e9",
+      "status": "processed",
+      "input_rows": 950,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2021-2026 jorhat.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\potato 2021-2026 jorhat.csv",
+      "file_hash": "e09e2f463d670920011464427af3ebd16f358efb4c9119fe8f5e62eecad96155",
+      "status": "processed",
+      "input_rows": 1258,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2021-2026 Nagaon.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\potato 2021-2026 Nagaon.csv",
+      "file_hash": "0773315977035adab896c363d0da4f602f690a2fa226969078b95ec7140cf54c",
+      "status": "processed",
+      "input_rows": 2081,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2021-2026 sivasagar.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\potato 2021-2026 sivasagar.csv",
+      "file_hash": "3d98f585a8222595f2cd180f2cdd24b50cf51ccbdf4c2cedabb5d0661a5f3d27",
+      "status": "processed",
+      "input_rows": 900,
+      "error": ""
+    },
+    {
+      "source_file": "potato 2021-2026 Sonitpur.csv",
+      "source_path": "D:\\CLARY\\projects\\SABJI MANDI\\GITHUB\\data processing pipeline\\data\\raw\\potato 2021-2026 Sonitpur.csv",
+      "file_hash": "9187697382d68fab127429fbe93abbe710323aea3bec52ab35ebcaef76d6a93c",
+      "status": "processed",
+      "input_rows": 1033,
+      "error": ""
+    }
+  ],
+  "valid_records": 15310,
+  "needs_review": 148,
+  "needs_review_records": 148,
+  "invalid_records": 1,
+  "anomaly_records": 147,
+  "commodities": [
+    "Potato"
+  ],
+  "price_units": [
+    "INR/quintal"
+  ],
+  "unit_policy": "AGMARKNET CSVs share one report format. A shared report-level unit and conversion may be applied only after the source report metadata verifies the unit. No price-magnitude inference or record-level unit correction is performed.",
+  "unit_configuration": {
+    "source_unit": "INR/quintal",
+    "standard_unit": "INR/quintal",
+    "conversion_factor": 1,
+    "verification_status": "verified",
+    "verification_evidence": "User confirmed the AGMARKNET report/download metadata states INR/quintal (2026-12-14)."
+  },
+  "valid_observations": 15310,
+  "needs_review_observations": 148,
+  "invalid_observations": 1,
+  "unclassified_observations": 0,
+  "needs_review_policy": "exclude",
+  "analytical_observation_count": 15310
+}

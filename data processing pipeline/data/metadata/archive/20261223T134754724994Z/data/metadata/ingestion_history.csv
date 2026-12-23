@@ -1,0 +1,2 @@
+run_id,execution_timestamp,execution_mode,commodity_scope,files_processed,input_record_count,processed_record_count,new_observation_count,exact_duplicate_count,conflicting_observation_count,potential_duplicate_count,invalid_record_count,needs_review_record_count,master_record_count_before,master_record_count_after,config_version,reconciliation_status
+20261214T172749403025Z,2026-12-14T17:27:49.403052+00:00,full,*,7,9237,9237,9237,0,0,0,1,271,0,9237,1.0,passed

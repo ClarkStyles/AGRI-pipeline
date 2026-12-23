@@ -81,7 +81,8 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
     metadata_dir.mkdir(parents=True, exist_ok=True)
     approvals_path = metadata_dir / "statistical_anomaly_approvals.csv"
     previous_approvals = _read_csv(approvals_path, APPROVAL_COLUMNS)
-    approvals = merge_anomaly_approvals(previous_approvals, anomalies)
+    approvals = merge_anomaly_approvals(previous_approvals, anomalies,
+                                        provenance=None if report_only else data)
     data = apply_anomaly_approvals(data, anomalies, approvals)
     dirs = [root / "data" / x for x in ("interim", "processed", "rejected")]
     for path in dirs: path.mkdir(parents=True, exist_ok=True)
@@ -346,7 +347,9 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     if mask.any():
         master.loc[mask & master.validation_status.eq("Valid"), "validation_status"] = "Needs Review"
         master.loc[mask, "validation_flags"] = master.loc[mask, "validation_flags"].map(lambda value: add_flag(value, "conflicting_observation_pending"))
-    anomaly_approvals = merge_anomaly_approvals(old_anomaly_approvals, anomalies)
+    anomaly_approvals = merge_anomaly_approvals(old_anomaly_approvals, anomalies,
+                                                provenance=reconciled["sources"],
+                                                current_files=inventory)
     master = apply_anomaly_approvals(master, anomalies, anomaly_approvals)
     row_counts = {}
     for _, item in inventory.iterrows():
