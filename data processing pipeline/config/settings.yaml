@@ -1,11 +1,27 @@
 config_version: "1.0"
 state: Assam
+source_unit_rules:
+  AGMARKNET:
+    rule_id: AGMARKNET_PRICE_INR_PER_QUINTAL
+    rule_version: "1.0"
+    source_price_unit: INR/quintal
+    standard_unit: INR/quintal
+    conversion_factor: 1
+    verification_status: verified
+    verification_evidence: "Project-level verification: all currently included AGMARKNET price observations are INR/quintal."
+  AMIU:
+    rule_id: AMIU_PRICE_INR_PER_QUINTAL
+    rule_version: "1.0"
+    source_price_unit: INR/quintal
+    standard_unit: INR/quintal
+    conversion_factor: 1
+    verification_status: verified
+    verification_evidence: "Project-level verification: all currently included AMIU price observations are INR/quintal."
 commodity_filter: null
 district_filter: null
 unit_policy: >-
-  AGMARKNET CSVs share one report format. A shared report-level unit and conversion may
-  be applied only after the source report metadata verifies the unit. No price-magnitude
-  inference or record-level unit correction is performed.
+  Verified source-specific rules set AMIU and AGMARKNET price units to INR/quintal.
+  Prices are retained unchanged; no price-magnitude inference or record-level correction is performed.
 unit_configuration:
   source_unit: INR/quintal
   standard_unit: INR/quintal

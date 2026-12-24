@@ -144,7 +144,7 @@ def ingest_paths(paths: list[Path], settings: dict, run_id: str, commodity: str 
     from .standardization import normalize_label
     data = clean_types(data)
     config_dir = Path(settings["_config_dir"])
-    data, _, _ = standardize(data, config_dir, settings.get("unit_configuration"))
+    data, _, _ = standardize(data, config_dir, settings.get("unit_configuration"), settings.get("source_unit_rules"))
     if commodity:
         target_commodity = normalize_label(commodity)
         match = data.commodity.astype(str).map(normalize_label).eq(target_commodity)

@@ -14,6 +14,9 @@ import pandas as pd
 from .anomaly_detection import detect_anomalies
 from .anomaly_approvals import (APPROVAL_COLUMNS, apply_anomaly_approvals,
                                 ensure_stable_record_ids, merge_anomaly_approvals)
+from .ml_readiness import (ML_APPROVAL_COLUMNS, ML_BATCH_APPROVAL_COLUMNS,
+                           apply_ml_readiness, merge_ml_approvals,
+                           merge_ml_batch_approvals)
 from .cleaning import clean_types
 from .ingestion import ingest, read_source
 from .quality_report import generate
@@ -22,7 +25,7 @@ from .validation import validate
 from .incremental import (HISTORY_FIELDS, MANIFEST_FIELDS, SOURCE_FIELDS, build_manifest, create_incremental_report,
                           RESOLUTION_STATUSES, discover_files, files_for_scope, ingest_paths, observation_key, prepare_conflicts,
                           scan_manifest, utc_now, _read_csv)
-from .standardization import normalize_label
+from .standardization import _recognized_price_unit, normalize_label
 
 LOGGER = logging.getLogger(__name__)
 
@@ -68,7 +71,7 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
         unmapped_v = data.loc[data.get("variety_mapping_status", pd.Series(index=data.index, dtype=str)).eq("UNMAPPED"), ["variety_original", "commodity_original"]].drop_duplicates() if "variety_original" in data else pd.DataFrame()
         unmapped_c = data.loc[data.get("commodity_mapping_status", pd.Series(index=data.index, dtype=str)).ne("APPROVED"), ["commodity_original", "commodity_mapping_status"]].drop_duplicates() if "commodity_mapping_status" in data else pd.DataFrame()
     else:
-        data, unmapped_m, unmapped_v = standardize(data, root / "config", settings.get("unit_configuration"))
+        data, unmapped_m, unmapped_v = standardize(data, root / "config", settings.get("unit_configuration"), settings.get("source_unit_rules"))
         data = ensure_stable_record_ids(data)
         unmapped_c = data.loc[data.get("commodity_mapping_status", pd.Series(index=data.index, dtype=str)).ne("APPROVED"), ["commodity_original", "commodity_mapping_status"]].drop_duplicates()
     if commodity:
@@ -84,16 +87,22 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
     approvals = merge_anomaly_approvals(previous_approvals, anomalies,
                                         provenance=None if report_only else data)
     data = apply_anomaly_approvals(data, anomalies, approvals)
+    ml_approvals_path = metadata_dir / "ml_review_approvals.csv"
+    ml_approvals = merge_ml_approvals(_read_csv(ml_approvals_path, ML_APPROVAL_COLUMNS))
+    ml_batch_approvals_path = metadata_dir / "ml_review_batch_approvals.csv"
+    ml_batch_approvals = merge_ml_batch_approvals(_read_csv(ml_batch_approvals_path, ML_BATCH_APPROVAL_COLUMNS), data)
+    data = apply_ml_readiness(data, ml_approvals, ml_batch_approvals)
     dirs = [root / "data" / x for x in ("interim", "processed", "rejected")]
     for path in dirs: path.mkdir(parents=True, exist_ok=True)
     report_dir = root / "reports" / "data_quality"; figure_dir = root / "reports" / "figures"
     report_dir.mkdir(parents=True, exist_ok=True)
     outputs = [dirs[1] / "assam_agricultural_master.csv", dirs[2] / "records_for_review.csv", dirs[2] / "invalid_records.csv",
-               report_dir / "assam_agricultural_data_quality_report.xlsx", report_dir / "pipeline_summary.json", report_dir / "unmapped_labels.csv"]
+               report_dir / "assam_agricultural_data_quality_report.xlsx", report_dir / "pipeline_summary.json", report_dir / "unmapped_labels.csv",
+               dirs[1] / "agricultural_market_master.csv", dirs[1] / "agricultural_market_ml_ready.csv"]
     legacy_masters = _legacy_outputs(settings, root, "master")
     legacy_reports = _legacy_outputs(settings, root, "report")
     report_outputs = outputs[3:5] + [outputs[5]]
-    existing = [p for p in (report_outputs if report_only else outputs) if p.exists()]
+    existing = [p for p in (report_outputs + outputs[6:8] if report_only else outputs) if p.exists()]
     if existing:
         archive = report_dir / "archive" / run_id
         archive.mkdir(parents=True, exist_ok=True)
@@ -102,6 +111,8 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
     if not report_only:
         data["arrival_date"] = data["arrival_date"].dt.strftime("%Y-%m-%d")
         data.to_csv(outputs[0], index=False)
+        data.to_csv(outputs[6], index=False)
+        data.loc[data.ml_eligible].to_csv(outputs[7], index=False)
         for commodity_key, alias_path in legacy_masters.items():
             subset = data.loc[data.commodity.astype(str).map(normalize_label).eq(commodity_key)]
             if not subset.empty:
@@ -111,10 +122,18 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
         labels = pd.concat([unmapped_m.assign(label_type="market", original_label=unmapped_m.get("market_original", pd.Series(dtype=object))),
                             unmapped_v.assign(label_type="variety", original_label=unmapped_v.get("variety_original", pd.Series(dtype=object)))], ignore_index=True, sort=False)
         labels.to_csv(outputs[5], index=False)
+    else:
+        full_master = pd.read_csv(master, parse_dates=["arrival_date"])
+        full_master = apply_ml_readiness(full_master, ml_approvals, ml_batch_approvals)
+        full_master["arrival_date"] = pd.to_datetime(full_master["arrival_date"], errors="coerce").dt.strftime("%Y-%m-%d")
+        full_master.to_csv(outputs[6], index=False)
+        full_master.loc[full_master.ml_eligible].to_csv(outputs[7], index=False)
     data["arrival_date"] = pd.to_datetime(data["arrival_date"], errors="coerce")
     report = generate(data, files, duplicates, anomalies, unmapped_m, unmapped_v, report_dir, figure_dir, settings, run_id,
                       pd.DataFrame([{"stage": "pipeline", "run_id": run_id, "completed_at_utc": datetime.now(timezone.utc).isoformat(), "input_path": str(raw_input), "record_count": len(data)}]), unmapped_c=unmapped_c)
     approvals.to_csv(approvals_path, index=False, columns=APPROVAL_COLUMNS)
+    ml_approvals.to_csv(ml_approvals_path, index=False, columns=ML_APPROVAL_COLUMNS)
+    ml_batch_approvals.to_csv(ml_batch_approvals_path, index=False, columns=ML_BATCH_APPROVAL_COLUMNS)
     if not report_only:
         for commodity_key, alias_path in legacy_reports.items():
             if data.commodity.astype(str).map(normalize_label).eq(commodity_key).any():
@@ -147,6 +166,8 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     resolution_path = metadata_dir / "conflict_resolutions.csv"
     resolution_audit_path = metadata_dir / "conflict_resolution_audit.csv"
     anomaly_approvals_path = metadata_dir / "statistical_anomaly_approvals.csv"
+    ml_approvals_path = metadata_dir / "ml_review_approvals.csv"
+    ml_batch_approvals_path = metadata_dir / "ml_review_batch_approvals.csv"
     conflicts_path = review_dir / "observation_conflicts.csv"
     old_manifest = _read_csv(manifest_path, MANIFEST_FIELDS)
     old_sources = _read_csv(source_path, SOURCE_FIELDS)
@@ -155,6 +176,10 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     prior_resolutions = _read_csv(resolution_path)
     resolution_audit = _read_csv(resolution_audit_path)
     old_anomaly_approvals = _read_csv(anomaly_approvals_path, APPROVAL_COLUMNS)
+    old_ml_approvals = _read_csv(ml_approvals_path, ML_APPROVAL_COLUMNS)
+    old_ml_batch_approvals = _read_csv(ml_batch_approvals_path, ML_BATCH_APPROVAL_COLUMNS)
+    ml_approvals = merge_ml_approvals(old_ml_approvals)
+    ml_batch_approvals = merge_ml_batch_approvals(old_ml_batch_approvals)
     if resolve_conflicts:
         # Review-only operation: refresh the editable decision sheet without touching the master.
         conflicts = old_conflicts.copy()
@@ -182,11 +207,20 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     if mode not in {"full", "incremental"}:
         raise ValueError("mode must be 'full' or 'incremental'")
     master_path = processed_dir / "assam_agricultural_master.csv"
+    agricultural_master_path = processed_dir / "agricultural_market_master.csv"
+    ml_ready_path = processed_dir / "agricultural_market_ml_ready.csv"
     legacy_master_paths = _legacy_outputs(settings, root, "master")
     process_files, commodity_scope = files_for_scope(inventory, files, file_status, old_manifest, mode, commodity)
     source_master_path = master_path if master_path.exists() else next((path for path in legacy_master_paths.values() if path.exists()), master_path)
     old_master = pd.read_csv(source_master_path, dtype=object, keep_default_na=False) if source_master_path.exists() else pd.DataFrame()
+    stored_potential = pd.DataFrame()
     if not old_master.empty:
+        if "potential_duplicate_id" in old_master:
+            potential_mask = old_master.potential_duplicate_id.fillna("").astype(str).ne("")
+            stored_potential = old_master.loc[potential_mask].copy()
+            old_master = old_master.loc[~potential_mask].copy()
+        if "observation_conflict_id" in old_master:
+            old_master = old_master.loc[old_master.observation_conflict_id.fillna("").astype(str).eq("")].copy()
         # Backfill provenance columns added after historical master files were built.
         # This derives only source identity and worksheet/CSV row location from
         # stored provenance; it does not alter observation values or prices.
@@ -213,6 +247,31 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
                 if f"{price}_source" not in old_master:
                     old_master[f"{price}_source"] = old_master[price]
         shared_unit = settings.get("unit_configuration", {})
+        source_rules = {str(k).casefold(): v for k, v in settings.get("source_unit_rules", {}).items()}
+        for source_name, rule in source_rules.items():
+            if str(rule.get("verification_status", "")).casefold() != "verified":
+                continue
+            rule_source = str(rule.get("source_price_unit", "")).strip()
+            rule_target = str(rule.get("standard_unit", "")).strip()
+            factor = pd.to_numeric(rule.get("conversion_factor", ""), errors="coerce")
+            if not rule_source or rule_source.casefold() != rule_target.casefold() or pd.isna(factor) or float(factor) != 1.0:
+                continue
+            mask = old_master.source_name.astype(str).str.casefold().eq(source_name)
+            explicit = old_master.get("price_unit_original", pd.Series("", index=old_master.index)).fillna("").astype(str).str.strip()
+            if source_name != "amiu":
+                source_original = old_master.get("source_unit_original", pd.Series("", index=old_master.index)).fillna("").astype(str).str.strip()
+                explicit = explicit.where(explicit.ne(""), source_original)
+            explicit_recognized = explicit.map(_recognized_price_unit)
+            rule_recognized = _recognized_price_unit(rule_source)
+            covered = mask & (explicit_recognized.eq("") | explicit_recognized.eq(rule_recognized))
+            old_master.loc[covered, "source_unit"] = rule_source
+            old_master.loc[covered, "standard_unit"] = rule_target
+            old_master.loc[covered, "conversion_factor"] = 1.0
+            old_master.loc[covered, "price_unit"] = rule_target
+            old_master.loc[covered, "unit_conversion_status"] = "VERIFIED_SOURCE_UNIT_RETAINED"
+            old_master.loc[covered, "unit_assumption_status"] = "VERIFIED_SOURCE_RULE"
+            old_master.loc[covered, "unit_rule_id"] = str(rule.get("rule_id", ""))
+            old_master.loc[covered, "unit_rule_version"] = str(rule.get("rule_version", ""))
         shared_source = str(shared_unit.get("source_unit", "") or "").strip()
         shared_target = str(shared_unit.get("standard_unit", "") or "").strip()
         shared_factor = pd.to_numeric(shared_unit.get("conversion_factor", ""), errors="coerce")
@@ -364,6 +423,69 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
                                                 provenance=reconciled["sources"],
                                                 current_files=inventory)
     master = apply_anomaly_approvals(master, anomalies, anomaly_approvals)
+    if "conflict_resolution_status" not in master:
+        master["conflict_resolution_status"] = ""
+    if not conflicts.empty and "record_id" in conflicts:
+        conflict_status_by_record = conflicts.drop_duplicates("record_id", keep="last").set_index("record_id").resolution_status.to_dict()
+        master["conflict_resolution_status"] = master.record_id.astype(str).map(conflict_status_by_record).fillna("")
+    conflict_observations = []
+    if not conflicts.empty:
+        for _, conflict in conflicts.loc[conflicts.resolution_status.eq("Pending")].iterrows():
+            try:
+                observation = json.loads(str(conflict.get("incoming_record", "")))
+            except (TypeError, ValueError, json.JSONDecodeError):
+                continue
+            conflict_id = str(conflict.get("conflict_id", "")).strip()
+            if not conflict_id or not observation:
+                continue
+            base_record_id = str(conflict.get("record_id", observation.get("record_id", "")))
+            observation["record_id"] = "conflict_" + conflict_id
+            observation["conflict_observation_record_id"] = base_record_id
+            observation["observation_conflict_id"] = conflict_id
+            observation["conflict_resolution_status"] = "Pending"
+            observation["source_path"] = conflict.get("incoming_source_path", "")
+            flags = [flag for flag in str(observation.get("validation_flags", "") or "").split(";") if flag]
+            if "conflicting_observation_pending" not in flags:
+                flags.append("conflicting_observation_pending")
+            observation["validation_flags"] = ";".join(flags)
+            if observation.get("validation_status") != "Invalid":
+                observation["validation_status"] = "Needs Review"
+            conflict_observations.append(observation)
+    if conflict_observations:
+        master = pd.concat([master, pd.DataFrame(conflict_observations)], ignore_index=True, sort=False)
+    processed_paths = {str(path.resolve()) for path in process_files}
+    current_input_paths = {str(Path(path).resolve()) for path in inventory.source_path.astype(str)}
+    retained_potential = stored_potential
+    if not retained_potential.empty:
+        path_column = "source_path" if "source_path" in retained_potential else "_source_path"
+        replace_paths = current_input_paths if mode == "full" else processed_paths
+        retained_potential = retained_potential.loc[
+            ~retained_potential[path_column].astype(str).map(lambda path: str(Path(path).resolve()) in replace_paths)
+        ].copy()
+    new_potential = []
+    if not reconciled["potential"].empty:
+        for _, potential in reconciled["potential"].iterrows():
+            try:
+                observation = json.loads(str(potential.get("incoming_record", "")))
+            except (TypeError, ValueError, json.JSONDecodeError):
+                continue
+            potential_id = str(potential.get("record_id", observation.get("record_id", ""))).strip()
+            if not potential_id or not observation:
+                continue
+            observation["record_id"] = potential_id
+            observation["potential_duplicate_id"] = potential_id
+            observation["potential_duplicate_status"] = "Pending"
+            observation["source_path"] = potential.get("source_path", "")
+            new_potential.append(observation)
+    if not retained_potential.empty or new_potential:
+        master = pd.concat([master, retained_potential, pd.DataFrame(new_potential)], ignore_index=True, sort=False)
+    if "arrival_date" in master:
+        master["arrival_date"] = pd.to_datetime(master["arrival_date"], errors="coerce")
+    for price_column in ("min_price", "max_price", "modal_price"):
+        if price_column in master:
+            master[price_column] = pd.to_numeric(master[price_column], errors="coerce")
+    ml_batch_approvals = merge_ml_batch_approvals(ml_batch_approvals, master)
+    master = apply_ml_readiness(master, ml_approvals, ml_batch_approvals)
     row_counts = {}
     for _, item in inventory.iterrows():
         try:
@@ -406,6 +528,14 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
         "output_valid_record_count": int(master.validation_status.eq("Valid").sum()) if not master.empty else 0,
         "output_needs_review_record_count": int(master.validation_status.eq("Needs Review").sum()) if not master.empty else 0,
         "output_invalid_record_count": int(master.validation_status.eq("Invalid").sum()) if not master.empty else 0,
+        "ml_eligible_observation_count": int(master.ml_eligible.sum()) if not master.empty else 0,
+        "ml_pending_observation_count": int(master.review_status.eq("Pending").sum()) if not master.empty else 0,
+        "ml_rejected_observation_count": int(master.review_status.eq("Rejected").sum()) if not master.empty else 0,
+        "ml_validation_exclusion_count": int(master.validation_status.ne("Valid").sum()) if not master.empty else 0,
+        "ml_unit_exclusion_count": int(master.exclusion_reason.fillna("").str.contains("unit:").sum()) if not master.empty else 0,
+        "ml_label_exclusion_count": int(master.exclusion_reason.fillna("").str.contains("unresolved_labels:").sum()) if not master.empty else 0,
+        "ml_conflict_exclusion_count": int(master.exclusion_reason.fillna("").str.contains("unresolved_conflict").sum()) if not master.empty else 0,
+        "ml_potential_duplicate_exclusion_count": int(master.exclusion_reason.fillna("").str.contains("potential_duplicate").sum()) if not master.empty else 0,
         "master_record_count_before": before, "master_record_count_after": len(master),
         "reconciliation_status": "passed", "config_version": settings.get("config_version")}
     processing_version = str(settings.get("config_version", "unknown"))
@@ -448,6 +578,9 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     master_export = master.copy()
     master_export["arrival_date"] = pd.to_datetime(master_export.get("arrival_date"), errors="coerce").dt.strftime("%Y-%m-%d")
     write_csv(master_export, master_path)
+    write_csv(master_export, agricultural_master_path)
+    ml_export = master_export.loc[master_export.ml_eligible.astype(bool)].copy()
+    write_csv(ml_export, ml_ready_path)
     commodity_master_paths = {}
     if "commodity" in master_export:
         for commodity_name, group in master_export.groupby("commodity", dropna=False, sort=True):
@@ -468,6 +601,8 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     write_csv(resolutions, resolution_path)
     write_csv(resolution_audit, resolution_audit_path)
     write_csv(anomaly_approvals, anomaly_approvals_path)
+    write_csv(ml_approvals, ml_approvals_path)
+    write_csv(ml_batch_approvals, ml_batch_approvals_path)
     potential_export = reconciled["potential"]
     if potential_export.empty and len(potential_export.columns) == 0:
         potential_export = pd.DataFrame(columns=["classification", "record_id", "source_file", "source_path", "source_row_number", "reason", "incoming_record"])
@@ -503,11 +638,15 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
         raise ValueError("Master validation-status counts do not reconcile")
     expected_csv_counts = {
         str(master_path): len(master),
+        str(agricultural_master_path): len(master),
+        str(ml_ready_path): int(master.ml_eligible.sum()) if not master.empty else 0,
         str(rejected_dir / "records_for_review.csv"): now_summary["output_needs_review_record_count"],
         str(rejected_dir / "invalid_records.csv"): now_summary["output_invalid_record_count"],
         str(conflicts_path): len(conflicts),
         str(manifest_path): len(manifest),
         str(anomaly_approvals_path): len(anomaly_approvals),
+        str(ml_approvals_path): len(ml_approvals),
+        str(ml_batch_approvals_path): len(ml_batch_approvals),
     }
     for target, expected_count in expected_csv_counts.items():
         if staged_csv_counts.get(target) != expected_count:
@@ -582,7 +721,10 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
             if not archived_figure.exists():
                 shutil.copy2(obsolete_figure, archived_figure)
             obsolete_figure.unlink()
-    result = {**now_summary, "master_csv": str(master_path), "commodity_master_paths": commodity_master_paths, "conflicts_csv": str(conflicts_path),
+    result = {**now_summary, "master_csv": str(master_path), "agricultural_master_csv": str(agricultural_master_path),
+              "ml_ready_csv": str(ml_ready_path), "ml_approval_csv": str(ml_approvals_path),
+              "ml_batch_approval_csv": str(ml_batch_approvals_path),
+              "commodity_master_paths": commodity_master_paths, "conflicts_csv": str(conflicts_path),
               "incremental_report": str(report_dir / "incremental_ingestion_report.xlsx"),
               "provenance_csv": str(source_path)}
     LOGGER.info("Managed pipeline complete: %s", json.dumps(result))

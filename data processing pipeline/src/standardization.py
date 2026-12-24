@@ -9,6 +9,19 @@ def normalize_label(value: object) -> str:
     return re.sub(r"\s+", " ", str(value).strip()).casefold() if pd.notna(value) else ""
 
 
+def _recognized_price_unit(value: object) -> str:
+    """Return a canonical unit only for familiar explicit price-unit labels."""
+    text = normalize_label(value).replace("₹", "inr").replace("rs.", "inr").replace("rs", "inr")
+    compact = re.sub(r"[^a-z0-9]+", "", text)
+    if any(token in compact for token in ("perkg", "inkg", "kg")):
+        return "INR/kg"
+    if any(token in compact for token in ("perquintal", "perqtl", "quintal", "qtl")):
+        return "INR/quintal"
+    if any(token in compact for token in ("pertonne", "perton", "tonne", "ton")):
+        return "INR/tonne"
+    return ""
+
+
 def _commodity_map(path: Path) -> tuple[dict[str, dict[str, str]], set[str]]:
     columns = ["original_commodity_name", "standard_commodity_name", "source_unit", "standard_unit", "conversion_factor", "mapping_status", "notes"]
     if not path.exists():
@@ -47,7 +60,8 @@ def _optional_scoped_map(path: Path, original_col: str, standard_col: str, scope
     return result
 
 
-def standardize(frame: pd.DataFrame, config_dir: Path, shared_unit_config: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def standardize(frame: pd.DataFrame, config_dir: Path, shared_unit_config: dict | None = None,
+                source_unit_rules: dict | None = None) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     out = frame.copy()
     for field in ("district", "market", "commodity", "variety"):
         original = f"{field}_original"
@@ -57,11 +71,15 @@ def standardize(frame: pd.DataFrame, config_dir: Path, shared_unit_config: dict 
     commodities, known_commodities = _commodity_map(config_dir / "commodity_mapping.csv")
     out["commodity_mapping_status"] = ["APPROVED" if normalize_label(x) in commodities else ("UNAPPROVED" if normalize_label(x) in known_commodities else "UNMAPPED") for x in out["commodity_original"]]
     out["source_unit_original"] = out.get("source_unit_original", pd.Series([""] * len(out), index=out.index)).fillna("").astype(str).str.strip()
+    out["price_unit_original"] = out.get("price_unit_original", pd.Series([""] * len(out), index=out.index)).fillna("").astype(str).str.strip()
     out["source_unit"] = out["source_unit_original"].where(out["source_unit_original"].ne(""), "UNKNOWN")
     out["price_unit"] = out["source_unit"]
     out["standard_unit"] = ""
     out["conversion_factor"] = pd.NA
     out["unit_conversion_status"] = "NOT_CONFIGURED"
+    out["unit_rule_id"] = ""
+    out["unit_rule_version"] = ""
+    rules = {str(k).strip().casefold(): v for k, v in (source_unit_rules or {}).items()}
     shared = shared_unit_config or {}
     shared_status = str(shared.get("verification_status", "unconfigured")).strip().casefold()
     shared_source = str(shared.get("source_unit", "") or "").strip()
@@ -72,6 +90,35 @@ def standardize(frame: pd.DataFrame, config_dir: Path, shared_unit_config: dict 
     if pd.notna(shared_factor) and float(shared_factor) <= 0:
         raise ValueError("Shared unit conversion_factor must be positive")
     for idx, row in out.iterrows():
+        source_name = str(row.get("source_name", "")).strip().casefold()
+        rule = rules.get(source_name)
+        if rule:
+            rule_source = str(rule.get("source_price_unit", "")).strip()
+            rule_target = str(rule.get("standard_unit", "")).strip()
+            rule_factor = pd.to_numeric(rule.get("conversion_factor", ""), errors="coerce")
+            if (str(rule.get("verification_status", "")).casefold() != "verified"
+                    or not rule_source or not rule_target or pd.isna(rule_factor)
+                    or float(rule_factor) != 1.0 or normalize_label(rule_source) != normalize_label(rule_target)):
+                raise ValueError(f"Verified source rule for {source_name} must retain prices without conversion")
+            explicit_price_unit = str(row.get("price_unit_original", "")).strip()
+            # AMIU UnitName is retained as arrival-unit metadata, not a price-unit assertion.
+            explicit_unit = explicit_price_unit or (row["source_unit_original"] if source_name != "amiu" else "")
+            out.at[idx, "unit_rule_id"] = str(rule.get("rule_id", ""))
+            out.at[idx, "unit_rule_version"] = str(rule.get("rule_version", ""))
+            out.at[idx, "standard_unit"] = rule_target
+            out.at[idx, "conversion_factor"] = 1.0
+            out.at[idx, "unit_assumption_status"] = "VERIFIED_SOURCE_RULE"
+            recognized_explicit = _recognized_price_unit(explicit_unit)
+            recognized_rule = _recognized_price_unit(rule_source)
+            if recognized_explicit and recognized_rule and recognized_explicit != recognized_rule:
+                out.at[idx, "source_unit"] = explicit_unit
+                out.at[idx, "price_unit"] = explicit_unit
+                out.at[idx, "unit_conversion_status"] = "SOURCE_UNIT_MISMATCH"
+            else:
+                out.at[idx, "source_unit"] = rule_source
+                out.at[idx, "price_unit"] = rule_target
+                out.at[idx, "unit_conversion_status"] = "VERIFIED_SOURCE_UNIT_RETAINED"
+            continue
         # AGMARKNET report unit is a dataset-level configuration. Never infer it
         # from an individual price or use commodity mappings to override it.
         if shared_status in {"verified", "unverified"}:

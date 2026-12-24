@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src.anomaly_approvals import merge_anomaly_approvals
+from src.anomaly_approvals import apply_anomaly_approvals, merge_anomaly_approvals
 from src.pipeline import run_managed_pipeline
 from src.profiling import prepare_analytical_data
 
@@ -119,6 +119,30 @@ def test_pending_and_rejected_stay_out_and_approval_does_not_override_invalid(tm
     run_managed_pipeline(root, raw, "incremental")
     assert set(pd.read_csv(_approvals(root)).loc[lambda data: data.record_id.eq(high_id), "status"]) == {"Rejected"}
     assert _master(root).loc[lambda data: data.record_id.eq(high_id), "validation_status"].iloc[0] == "Invalid"
+
+
+def test_saved_stale_decisions_apply_when_anomaly_is_not_redetected():
+    frame = pd.DataFrame([
+        {"record_id": "pending", "validation_status": "Valid", "validation_flags": ""},
+        {"record_id": "rejected", "validation_status": "Valid", "validation_flags": ""},
+        {"record_id": "approved", "validation_status": "Needs Review", "validation_flags": "statistical_anomaly"},
+        {"record_id": "invalid", "validation_status": "Invalid", "validation_flags": "price_out_of_range"},
+    ])
+    approvals = pd.DataFrame([
+        {"record_id": "pending", "anomaly_type": "IQR outlier", "status": "Pending"},
+        {"record_id": "rejected", "anomaly_type": "Rolling MAD outlier", "status": "Rejected"},
+        {"record_id": "approved", "anomaly_type": "IQR outlier", "status": "Approved"},
+    ])
+
+    result = apply_anomaly_approvals(frame, pd.DataFrame(), approvals).set_index("record_id")
+
+    assert result.loc["pending", "validation_status"] == "Needs Review"
+    assert result.loc["rejected", "validation_status"] == "Needs Review"
+    assert "statistical_anomaly" in result.loc["pending", "validation_flags"]
+    assert "statistical_anomaly" in result.loc["rejected", "validation_flags"]
+    assert result.loc["approved", "validation_status"] == "Valid"
+    assert result.loc["approved", "validation_flags"] == "statistical_anomaly"
+    assert result.loc["invalid", "validation_status"] == "Invalid"
 
 
 def test_ambiguous_source_rows_are_left_blank_and_flagged(caplog):

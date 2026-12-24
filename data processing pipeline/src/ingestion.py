@@ -19,6 +19,7 @@ DEFAULT_ALIASES = {
     "modal_price": ["modal price", "modal amt"], "state": ["state name"],
     "source_record_id": ["source_record_id", "record_id", "id"],
     "source_unit": ["source unit", "price unit", "unit", "unit name"],
+    "price_unit_original": ["price unit", "price denomination", "price unit of measure"],
 }
 
 
@@ -53,13 +54,14 @@ def read_source(path: Path, column_config: dict[str, list[str]]) -> pd.DataFrame
             mapped[field] = raw[col]
     if missing:
         raise ValueError(f"Cannot identify essential columns {missing} in {path.name}. Found: {list(raw.columns)}")
-    for field in ("state", "source_record_id", "source_unit"):
+    for field in ("state", "source_record_id", "source_unit", "price_unit_original"):
         col = _find_column(list(raw.columns), field, column_config)
         mapped[field] = raw[col] if col is not None else pd.Series([None] * len(raw), index=raw.index)
     out = pd.DataFrame(index=raw.index)
     out["arrival_date"] = mapped["arrival_date"]
     out["state"] = mapped["state"]
     out["source_unit_original"] = mapped["source_unit"]
+    out["price_unit_original"] = mapped["price_unit_original"]
     for field in ("district", "market", "commodity", "variety"):
         out[f"{field}_original"] = mapped[field]
     for field in ("min_price", "max_price", "modal_price"):

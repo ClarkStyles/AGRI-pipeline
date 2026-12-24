@@ -128,9 +128,15 @@ def test_modified_file_creates_conflict_and_preserves_master_prices(tmp_path):
     run_managed_pipeline(root, raw, "full")
     master = pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
     conflicts = pd.read_csv(root / "data/review/observation_conflicts.csv")
+    general_master = pd.read_csv(root / "data/processed/agricultural_market_master.csv")
     assert result["modified_files"] == 1
     assert result["conflicting_observation_count"] == 1
-    assert master.modal_price.tolist() == [12]
+    assert sorted(master.modal_price.tolist()) == [12, 13]
+    assert master.record_id.astype(str).str.startswith("conflict_").sum() == 1
+    assert master.loc[master.record_id.astype(str).str.startswith("conflict_"), "validation_status"].iloc[0] == "Needs Review"
+    assert master.loc[master.record_id.astype(str).str.startswith("conflict_"), "ml_eligible"].eq(False).all()
+    assert len(general_master) == 2
+    assert general_master.record_id.astype(str).str.startswith("conflict_").sum() == 1
     assert conflicts.loc[0, "incoming_modal_price"] == 13
     assert conflicts.loc[0, "resolution_status"] == "Pending"
 
@@ -201,10 +207,16 @@ def test_missing_key_goes_to_potential_review_and_invalid_values_remain(tmp_path
     row[3] = ""
     _write(raw / "incomplete.csv", [row, _row("2025-01-02", minimum=20, maximum=0, modal=25)])
     result = run_managed_pipeline(root, raw, "full")
+    master = pd.read_csv(root / "data/processed/agricultural_market_master.csv")
     assert result["potential_duplicate_count"] == 1
-    assert result["master_record_count_after"] == 1
+    assert result["master_record_count_after"] == 2
     assert pd.read_csv(root / "data/review/potential_duplicates.csv").shape[0] == 1
-    assert pd.read_csv(root / "data/processed/assam_agricultural_master.csv").loc[0, "max_price"] == 0
+    assert master.max_price.eq(0).sum() == 1
+    assert master.potential_duplicate_id.notna().sum() == 1
+    assert not master.ml_eligible.any()
+    repeated = run_managed_pipeline(root, raw, "incremental")
+    assert repeated["master_record_count_after"] == 2
+    assert pd.read_csv(root / "data/processed/agricultural_market_master.csv").potential_duplicate_id.notna().sum() == 1
 
 
 def test_explicit_resolution_can_select_verified_incoming_record():

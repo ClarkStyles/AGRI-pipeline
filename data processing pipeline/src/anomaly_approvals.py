@@ -157,30 +157,40 @@ def merge_anomaly_approvals(existing: pd.DataFrame, anomalies: pd.DataFrame,
 
 def apply_anomaly_approvals(frame: pd.DataFrame, anomalies: pd.DataFrame,
                             approvals: pd.DataFrame) -> pd.DataFrame:
-    """Keep flagged anomalies in review unless every current category is approved.
+    """Apply saved decisions even when a previously detected anomaly is not redetected.
 
-    Approval only retains the pre-anomaly status. Structural, logical, and other
-    review findings therefore continue to control the final validation status.
+    Pending and Rejected decisions keep records out of trusted analysis. An
+    Approved decision only restores Valid when no other validation findings
+    remain; structural and logical failures stay Invalid.
     """
     result = frame.copy()
-    if anomalies.empty or result.empty:
+    if result.empty or "record_id" not in result:
         return result
     category_status = {(str(row.record_id), str(row.anomaly_type)): str(row.status)
-                       for _, row in approvals.iterrows()}
+                       for _, row in approvals.iterrows()} if not approvals.empty else {}
+    saved_statuses: dict[str, set[str]] = {}
+    for _, row in approvals.iterrows():
+        record_id = str(row.get("record_id", "")).strip()
+        status = str(row.get("status", "Pending")).strip() or "Pending"
+        if record_id:
+            saved_statuses.setdefault(record_id, set()).add(status)
     by_record: dict[str, set[str]] = {}
-    for _, anomaly in anomalies.iterrows():
+    for _, anomaly in (anomalies.iterrows() if not anomalies.empty else []):
         record_id = str(anomaly.get("record_id", "") or "").strip()
         if record_id:
             by_record.setdefault(record_id, set()).update(anomaly_categories(anomaly))
-    anomaly_ids = set(by_record)
+    affected_ids = set(by_record) | set(saved_statuses)
     record_ids = result.record_id.astype(str)
-    for record_id, categories in by_record.items():
+    for record_id in affected_ids:
         mask = record_ids.eq(record_id)
+        categories = by_record.get(record_id, set())
         flags = result.loc[mask, "validation_flags"].fillna("").astype(str)
         result.loc[mask, "validation_flags"] = flags.map(
             lambda value: ";".join(dict.fromkeys([*filter(None, value.split(";")), "statistical_anomaly"])))
-        approved = bool(categories) and all(category_status.get((record_id, category)) == "Approved"
-                                            for category in categories)
+        statuses = saved_statuses.get(record_id, set())
+        approved = bool(categories or statuses) \
+            and all(status == "Approved" for status in statuses) \
+            and all(category_status.get((record_id, category)) == "Approved" for category in categories)
         if approved:
             # The ingestion path may already have marked the record Needs Review
             # for the anomaly. Restore Valid only when no other validation or

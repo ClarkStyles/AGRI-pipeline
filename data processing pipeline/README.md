@@ -21,9 +21,9 @@ pip install -r requirements.txt
 
 Place consolidated or district CSV files in `data/raw/`, or pass an existing directory with `--input`. The current Assam Potato run uses `raw data/AGMARKET/`; this is a separate directory from `data/raw/`. The pipeline reads every CSV recursively under the directory passed to `--input` and identifies commodity labels from source rows. It accepts common header variants such as `Arrival_Date`/`Date`, `Min_Price`/`Minimum Price`, and `Market`/`Market Name`. Required fields are arrival date, district, market, commodity, variety, and minimum, maximum, and modal prices. Optional state, source record ID, and source unit are retained when present. Input rows with missing data are not silently discarded.
 
-AGMARKNET files in the current input directory use the same report format, and the report/download metadata confirms prices are in INR/quintal. This verified shared unit is recorded in `config/settings.yaml` under `unit_configuration`. The standard unit is also INR/quintal with factor `1`, so prices are retained without numeric conversion. For another source report, configure its shared source unit and target unit only after checking the report metadata. A verified shared conversion is applied uniformly to applicable rows; individual prices are never used to infer or change units. The quality workbook records the unit assumption, evidence, and verification status on `Unit_Assumption` and `Executive_Summary`.
+The currently included AMIU and AGMARKNET price observations are verified as INR/quintal. Their source-level rules are recorded in `config/settings.yaml` under `source_unit_rules`, including a rule ID, version, evidence, and factor `1`. This keeps all numeric prices unchanged. Explicit contradictory price-unit labels remain mismatches; absent or unrecognised labels are covered by the verified rule for these sources. AMIU `UnitName` is retained as arrival-unit metadata and is not treated as a price-unit assertion. The quality workbook lists the applied source rules on `Source_Unit_Rules`.
 
-Original price values are retained in `min_price_source`, `max_price_source`, and `modal_price_source`; `source_unit_original` records a unit from the source row, when present. Unusual magnitudes and abrupt 10x/100x scale changes are review flags only; the pipeline never automatically corrects suspicious prices or units.
+Original price values are retained in `min_price_source`, `max_price_source`, and `modal_price_source`; `source_unit_original`, `price_unit_original`, and arrival-unit metadata are preserved when present. Applied source unit rules are stamped on observations with `unit_rule_id` and `unit_rule_version`. Unusual magnitudes and abrupt 10x/100x scale changes are review flags only; the pipeline never automatically corrects suspicious prices or units.
 
 ### AMIU Excel inputs
 
@@ -87,6 +87,8 @@ The command `python main.py --input "raw data/AGMARKET" --mode full` reads only 
 ## Outputs
 
 - `data/processed/assam_agricultural_master.csv`: consolidated master for all processed commodities.
+- `data/processed/agricultural_market_master.csv`: general-name consolidated master, including review and conflict records.
+- `data/processed/agricultural_market_ml_ready.csv`: only explicitly approved observations that also pass validation, unit, label, and conflict checks. It is written with headers when no rows qualify.
 - `data/processed/commodities/<commodity>_master.csv`: separate master for each commodity.
 - `data/processed/assam_potato_master.csv`: compatibility output for existing potato workflows, configured through legacy output aliases.
 - `data/rejected/records_for_review.csv`: rows marked Needs Review; “rejected” means held for manual verification.
@@ -98,6 +100,20 @@ The command `python main.py --input "raw data/AGMARKET" --mode full` reads only 
 - `data/metadata/observation_sources.csv`: record-to-file and source-row provenance, including duplicate contributing sources and source values.
 - `data/metadata/statistical_anomaly_approvals.csv`: persistent five-column decisions and source row locations for IQR, Rolling MAD, and price-scale anomaly categories.
 - `data/metadata/conflict_resolutions.csv`, `data/metadata/conflict_resolution_audit.csv`, and `data/metadata/ingestion_history.csv`.
+
+ML review is separate from statistical anomaly review. `data/metadata/ml_review_approvals.csv` contains optional per-record `record_id,review_status` decisions (`Pending`, `Approved`, or `Rejected`). For bulk decisions, use `data/metadata/ml_review_batch_approvals.csv`, with exactly `source_name,source_file,commodity,review_status`. Add one row per source-file and commodity cohort you have reviewed. The match is exact after case and whitespace normalization; batch rules do not cover other files or commodities. A batch approval applies only to cohort records that already pass validation, unit, label, conflict, duplicate, and quality-flag checks. Records that fail those checks remain Pending. Per-record decisions override the cohort decision. New cohorts default to Pending. Approval never bypasses an automated exclusion.
+
+Example batch file:
+
+```csv
+source_name,source_file,commodity,review_status
+AGMARKNET,potato 2012 - 2026 kamrup.csv,Potato,Approved
+AMIU,2021-2026 potato arga AMIU.xlsx,Potato(Agra),Approved
+```
+
+Only enter `Approved` after reviewing the named cohort. Use `Rejected` to reject the cohort; use `Pending` to hold it. Unresolved labels still block ML eligibility, so resolve those through the mapping files before an approved cohort can enter `agricultural_market_ml_ready.csv`.
+
+Saved statistical anomaly decisions apply to the master even when a later run does not redetect the anomaly. Pending and Rejected records remain Needs Review and are excluded from trusted analytical data; Approved records can return to Valid only when no other validation findings remain. The anomaly flag remains on the observation.
 - `data/review/observation_conflicts.csv` and `data/review/potential_duplicates.csv`.
 - `reports/data_quality/incremental_ingestion_report.xlsx` and `incremental_ingestion_summary.json`, including commodity-scoped file processing and new commodity labels.
 
