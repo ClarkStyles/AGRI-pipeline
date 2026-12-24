@@ -36,7 +36,7 @@ def _write_rows(raw: Path, review_count: int, invalid_count: int, total: int = 1
 
 def _outputs(root: Path) -> dict[str, Path]:
     return {
-        "master": root / "data/processed/assam_agricultural_master.csv",
+        "master": root / "data/processed/agricultural_market_master.csv",
         "review": root / "data/rejected/records_for_review.csv",
         "invalid": root / "data/rejected/invalid_records.csv",
         "conflicts": root / "data/review/observation_conflicts.csv",
@@ -125,4 +125,20 @@ def test_identical_full_runs_keep_master_and_classification_counts_stable(tmp_pa
     assert first["output_needs_review_record_count"] == second["output_needs_review_record_count"] == 5
     assert first["output_invalid_record_count"] == second["output_invalid_record_count"] == 1
     assert second["run_id"] != first["run_id"]
+
+
+def test_legacy_assam_master_is_read_once_then_retired(tmp_path):
+    raw = _setup(tmp_path)
+    _write_rows(raw, review_count=0, invalid_count=0)
+    _run(tmp_path, raw)
+    canonical = tmp_path / "data/processed/agricultural_market_master.csv"
+    legacy = tmp_path / "data/processed/assam_agricultural_master.csv"
+    legacy.write_bytes(canonical.read_bytes())
+    canonical.unlink()
+
+    _run(tmp_path, raw)
+
+    assert canonical.exists()
+    assert len(pd.read_csv(canonical)) == 10
+    assert not legacy.exists()
 

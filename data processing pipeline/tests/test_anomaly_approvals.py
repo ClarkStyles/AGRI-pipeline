@@ -36,7 +36,7 @@ def _price_rows(high: int = 1000) -> list[list[object]]:
 
 
 def _master(root: Path) -> pd.DataFrame:
-    return pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
+    return pd.read_csv(root / "data/processed/agricultural_market_master.csv")
 
 
 def _approvals(root: Path) -> Path:

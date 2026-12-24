@@ -29,7 +29,7 @@ Original price values are retained in `min_price_source`, `max_price_source`, an
 
 The managed pipeline accepts AGMARKNET CSV files and AMIU `.xlsx` workbooks in the same input directory tree. AMIU workbook sheets are selected by their report headers, not by workbook filename. The AMIU fields map into the existing canonical date, district, market, commodity type, variety, and price fields. Additional source details, including arrival quantity, arrival unit, RMC market, commodity group, and remarks, are retained in the consolidated master. `source_name`, `source_file`, and `source_row_number` identify the source; row 1 is the worksheet header, so the first observation is row 2.
 
-AMIU `UnitName` is preserved as source unit metadata and no price conversion is applied unless an explicit matching conversion is configured. The shared AGMARKNET unit configuration does not convert AMIU rows whose reported unit differs. The consolidated master remains `data/processed/assam_agricultural_master.csv` and contains observations from both formats; duplicate and conflict reconciliation remains active.
+AMIU `UnitName` is preserved as source unit metadata and no price conversion is applied unless an explicit matching conversion is configured. The consolidated master is `data/processed/agricultural_market_master.csv` and contains observations from all supported sources; duplicate and conflict reconciliation remains active.
 
 ## Adding commodities, units, and mappings
 
@@ -86,8 +86,7 @@ The command `python main.py --input "raw data/AGMARKET" --mode full` reads only 
 
 ## Outputs
 
-- `data/processed/assam_agricultural_master.csv`: consolidated master for all processed commodities.
-- `data/processed/agricultural_market_master.csv`: general-name consolidated master, including review and conflict records.
+- `data/processed/agricultural_market_master.csv`: consolidated master for all processed commodities, including review and conflict records.
 - `data/processed/agricultural_market_ml_ready.csv`: only explicitly approved observations that also pass validation, unit, label, and conflict checks. It is written with headers when no rows qualify.
 - `data/processed/commodities/<commodity>_master.csv`: separate master for each commodity.
 - `data/processed/assam_potato_master.csv`: compatibility output for existing potato workflows, configured through legacy output aliases.

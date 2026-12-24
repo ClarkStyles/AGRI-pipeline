@@ -54,7 +54,9 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     raw_input = (input_path or (root / "data" / "raw")).resolve()
     if report_only:
-        master = root / "data" / "processed" / "assam_agricultural_master.csv"
+        master = root / "data" / "processed" / "agricultural_market_master.csv"
+        if not master.exists():
+            master = root / "data" / "processed" / "assam_agricultural_master.csv"
         if not master.exists():
             legacy_masters = _legacy_outputs(settings, root, "master")
             master = next((path for path in legacy_masters.values() if path.exists()), master)
@@ -96,13 +98,16 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
     for path in dirs: path.mkdir(parents=True, exist_ok=True)
     report_dir = root / "reports" / "data_quality"; figure_dir = root / "reports" / "figures"
     report_dir.mkdir(parents=True, exist_ok=True)
-    outputs = [dirs[1] / "assam_agricultural_master.csv", dirs[2] / "records_for_review.csv", dirs[2] / "invalid_records.csv",
+    legacy_master_path = dirs[1] / "assam_agricultural_master.csv"
+    outputs = [dirs[2] / "records_for_review.csv", dirs[2] / "invalid_records.csv",
                report_dir / "assam_agricultural_data_quality_report.xlsx", report_dir / "pipeline_summary.json", report_dir / "unmapped_labels.csv",
                dirs[1] / "agricultural_market_master.csv", dirs[1] / "agricultural_market_ml_ready.csv"]
     legacy_masters = _legacy_outputs(settings, root, "master")
     legacy_reports = _legacy_outputs(settings, root, "report")
-    report_outputs = outputs[3:5] + [outputs[5]]
-    existing = [p for p in (report_outputs + outputs[6:8] if report_only else outputs) if p.exists()]
+    report_outputs = outputs[2:4] + [outputs[4]]
+    existing = [p for p in (report_outputs + outputs[5:7] if report_only else outputs) if p.exists()]
+    if legacy_master_path.exists():
+        existing.append(legacy_master_path)
     if existing:
         archive = report_dir / "archive" / run_id
         archive.mkdir(parents=True, exist_ok=True)
@@ -110,24 +115,23 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
             shutil.copy2(path, archive / path.name)
     if not report_only:
         data["arrival_date"] = data["arrival_date"].dt.strftime("%Y-%m-%d")
-        data.to_csv(outputs[0], index=False)
-        data.to_csv(outputs[6], index=False)
-        data.loc[data.ml_eligible].to_csv(outputs[7], index=False)
+        data.to_csv(outputs[5], index=False)
+        data.loc[data.ml_eligible].to_csv(outputs[6], index=False)
         for commodity_key, alias_path in legacy_masters.items():
             subset = data.loc[data.commodity.astype(str).map(normalize_label).eq(commodity_key)]
             if not subset.empty:
                 subset.to_csv(alias_path, index=False)
-        data[data.validation_status.eq("Needs Review")].to_csv(outputs[1], index=False)
-        data[data.validation_status.eq("Invalid")].to_csv(outputs[2], index=False)
+        data[data.validation_status.eq("Needs Review")].to_csv(outputs[0], index=False)
+        data[data.validation_status.eq("Invalid")].to_csv(outputs[1], index=False)
         labels = pd.concat([unmapped_m.assign(label_type="market", original_label=unmapped_m.get("market_original", pd.Series(dtype=object))),
                             unmapped_v.assign(label_type="variety", original_label=unmapped_v.get("variety_original", pd.Series(dtype=object)))], ignore_index=True, sort=False)
-        labels.to_csv(outputs[5], index=False)
+        labels.to_csv(outputs[4], index=False)
     else:
         full_master = pd.read_csv(master, parse_dates=["arrival_date"])
         full_master = apply_ml_readiness(full_master, ml_approvals, ml_batch_approvals)
         full_master["arrival_date"] = pd.to_datetime(full_master["arrival_date"], errors="coerce").dt.strftime("%Y-%m-%d")
-        full_master.to_csv(outputs[6], index=False)
-        full_master.loc[full_master.ml_eligible].to_csv(outputs[7], index=False)
+        full_master.to_csv(outputs[5], index=False)
+        full_master.loc[full_master.ml_eligible].to_csv(outputs[6], index=False)
     data["arrival_date"] = pd.to_datetime(data["arrival_date"], errors="coerce")
     report = generate(data, files, duplicates, anomalies, unmapped_m, unmapped_v, report_dir, figure_dir, settings, run_id,
                       pd.DataFrame([{"stage": "pipeline", "run_id": run_id, "completed_at_utc": datetime.now(timezone.utc).isoformat(), "input_path": str(raw_input), "record_count": len(data)}]), unmapped_c=unmapped_c)
@@ -138,9 +142,10 @@ def run_pipeline(root: Path, input_path: Path | None = None, commodity: str | No
         for commodity_key, alias_path in legacy_reports.items():
             if data.commodity.astype(str).map(normalize_label).eq(commodity_key).any():
                 shutil.copy2(report, alias_path)
+    legacy_master_path.unlink(missing_ok=True)
     result = {"run_id": run_id, "input_records": len(data), "valid": int(data.validation_status.eq("Valid").sum()),
               "needs_review": int(data.validation_status.eq("Needs Review").sum()), "invalid": int(data.validation_status.eq("Invalid").sum()),
-              "anomalies": len(anomalies), "master_csv": str(outputs[0]), "report": str(report)}
+              "anomalies": len(anomalies), "master_csv": str(outputs[5]), "report": str(report)}
     LOGGER.info("Pipeline complete: %s", json.dumps(result))
     return result
 
@@ -206,12 +211,13 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
     inventory, file_status = scan_manifest(files, old_manifest)
     if mode not in {"full", "incremental"}:
         raise ValueError("mode must be 'full' or 'incremental'")
-    master_path = processed_dir / "assam_agricultural_master.csv"
-    agricultural_master_path = processed_dir / "agricultural_market_master.csv"
+    legacy_master_path = processed_dir / "assam_agricultural_master.csv"
+    master_path = processed_dir / "agricultural_market_master.csv"
+    agricultural_master_path = master_path
     ml_ready_path = processed_dir / "agricultural_market_ml_ready.csv"
     legacy_master_paths = _legacy_outputs(settings, root, "master")
     process_files, commodity_scope = files_for_scope(inventory, files, file_status, old_manifest, mode, commodity)
-    source_master_path = master_path if master_path.exists() else next((path for path in legacy_master_paths.values() if path.exists()), master_path)
+    source_master_path = master_path if master_path.exists() else (legacy_master_path if legacy_master_path.exists() else next((path for path in legacy_master_paths.values() if path.exists()), master_path))
     old_master = pd.read_csv(source_master_path, dtype=object, keep_default_na=False) if source_master_path.exists() else pd.DataFrame()
     stored_potential = pd.DataFrame()
     if not old_master.empty:
@@ -577,7 +583,6 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
         staged[temp] = target
     master_export = master.copy()
     master_export["arrival_date"] = pd.to_datetime(master_export.get("arrival_date"), errors="coerce").dt.strftime("%Y-%m-%d")
-    write_csv(master_export, master_path)
     write_csv(master_export, agricultural_master_path)
     ml_export = master_export.loc[master_export.ml_eligible.astype(bool)].copy()
     write_csv(ml_export, ml_ready_path)
@@ -637,7 +642,6 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
             + now_summary["output_invalid_record_count"] != now_summary["output_record_count"]):
         raise ValueError("Master validation-status counts do not reconcile")
     expected_csv_counts = {
-        str(master_path): len(master),
         str(agricultural_master_path): len(master),
         str(ml_ready_path): int(master.ml_eligible.sum()) if not master.empty else 0,
         str(rejected_dir / "records_for_review.csv"): now_summary["output_needs_review_record_count"],
@@ -721,6 +725,11 @@ def run_managed_pipeline(root: Path, input_path: Path, mode: str, commodity: str
             if not archived_figure.exists():
                 shutil.copy2(obsolete_figure, archived_figure)
             obsolete_figure.unlink()
+    if legacy_master_path.exists():
+        retired_backup = archive_dir / "data" / "processed" / legacy_master_path.name
+        retired_backup.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(legacy_master_path, retired_backup)
+        legacy_master_path.unlink()
     result = {**now_summary, "master_csv": str(master_path), "agricultural_master_csv": str(agricultural_master_path),
               "ml_ready_csv": str(ml_ready_path), "ml_approval_csv": str(ml_approvals_path),
               "ml_batch_approval_csv": str(ml_batch_approvals_path),

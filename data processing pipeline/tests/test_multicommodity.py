@@ -38,7 +38,7 @@ def test_potato_onion_tomato_units_mappings_and_masters(tmp_path):
     ]
     pd.DataFrame(rows, columns=["Arrival_Date", "State", "District", "Market", "Commodity", "Variety", "Min_Price", "Max_Price", "Modal_Price", "Price Unit"]).to_csv(raw / "multi.csv", index=False)
     result = run_managed_pipeline(tmp_path, raw, "full")
-    master = pd.read_csv(tmp_path / "data/processed/assam_agricultural_master.csv")
+    master = pd.read_csv(tmp_path / "data/processed/agricultural_market_master.csv")
     assert len(master) == 3
     assert master.logical_observation_key.nunique() == 3
     onion = master.loc[master.commodity.eq("Onion")].iloc[0]
@@ -118,7 +118,7 @@ def test_file_manifest_tracks_incremental_scopes_per_commodity(tmp_path):
     run_managed_pipeline(tmp_path, raw, "incremental", commodity="Onion")
     run_managed_pipeline(tmp_path, raw, "incremental", commodity="Tomato")
     repeated = run_managed_pipeline(tmp_path, raw, "incremental", commodity="Potato")
-    master = pd.read_csv(tmp_path / "data/processed/assam_agricultural_master.csv")
+    master = pd.read_csv(tmp_path / "data/processed/agricultural_market_master.csv")
     manifest = pd.read_csv(tmp_path / "data/metadata/file_manifest.csv")
     assert set(master.commodity) == {"Potato", "Onion", "Tomato"}
     assert repeated["processed_record_count"] == 0

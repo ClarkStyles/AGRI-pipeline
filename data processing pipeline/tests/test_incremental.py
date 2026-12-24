@@ -58,7 +58,7 @@ def test_full_pipeline_consolidates_amiu_xlsx_and_agmarknet_csv(tmp_path):
             "ArrivalQty": [12], "UnitName": ["Quintal"], "Remarks": [""],
         }).to_excel(writer, sheet_name="VwCommodityTransaction", index=False)
     result = run_managed_pipeline(root, raw, "full")
-    master = pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
+    master = pd.read_csv(root / "data/processed/agricultural_market_master.csv")
     assert result["input_record_count"] == 2
     assert len(master) == 2
     amiu = master.loc[master.source_name.eq("AMIU")].iloc[0]
@@ -72,7 +72,7 @@ def test_full_pipeline_consolidates_amiu_xlsx_and_agmarknet_csv(tmp_path):
     assert amiu.modal_price == 150
     assert set(master.source_name) == {"AMIU", "AGMARKNET"}
     second = run_managed_pipeline(root, raw, "full")
-    repeated = pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
+    repeated = pd.read_csv(root / "data/processed/agricultural_market_master.csv")
     assert second["master_record_count_after"] == 2
     assert len(repeated) == 2
     assert repeated.source_name.notna().all()
@@ -85,7 +85,7 @@ def test_same_rows_in_differently_named_files_are_exact_duplicates(tmp_path):
     _write(raw / "copy1.csv", rows)
     _write(raw / "copy2.csv", rows)
     result = run_managed_pipeline(root, raw, "full")
-    master = pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
+    master = pd.read_csv(root / "data/processed/agricultural_market_master.csv")
     sources = pd.read_csv(root / "data/metadata/observation_sources.csv")
     assert len(master) == 2
     assert result["exact_duplicate_count"] == 2
@@ -98,7 +98,7 @@ def test_new_market_district_variety_and_dates_are_appended(tmp_path):
     run_managed_pipeline(root, raw, "full")
     _write(raw / "additions.csv", [_row("2025-01-02", "Mandi B", "Nalbari", "Local", 11, 15, 13)])
     result = run_managed_pipeline(root, raw, "incremental")
-    master = pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
+    master = pd.read_csv(root / "data/processed/agricultural_market_master.csv")
     assert result["new_observation_count"] == 1
     assert len(master) == 2
     assert {"Mandi A", "Mandi B"} == set(master.market)
@@ -111,7 +111,7 @@ def test_partially_overlapping_file_adds_only_new_observation(tmp_path):
     run_managed_pipeline(root, raw, "full")
     _write(raw / "followup.csv", [overlap, _row("2025-01-03")])
     result = run_managed_pipeline(root, raw, "incremental")
-    master = pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
+    master = pd.read_csv(root / "data/processed/agricultural_market_master.csv")
     assert result["new_observation_count"] == 1
     assert result["exact_duplicate_count"] == 1
     assert len(master) == 3
@@ -126,7 +126,7 @@ def test_modified_file_creates_conflict_and_preserves_master_prices(tmp_path):
     _write(path, [_row(minimum=11, maximum=15, modal=13)])
     result = run_managed_pipeline(root, raw, "incremental")
     run_managed_pipeline(root, raw, "full")
-    master = pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
+    master = pd.read_csv(root / "data/processed/agricultural_market_master.csv")
     conflicts = pd.read_csv(root / "data/review/observation_conflicts.csv")
     general_master = pd.read_csv(root / "data/processed/agricultural_market_master.csv")
     assert result["modified_files"] == 1
@@ -156,7 +156,7 @@ def test_explicit_resolution_survives_full_rebuild_and_is_audited(tmp_path):
     resolutions.loc[resolutions.conflict_id.eq(cid), "resolution_notes"] = "Verified against AGMARKNET"
     resolutions.to_csv(root / "data/metadata/conflict_resolutions.csv", index=False)
     run_managed_pipeline(root, raw, "full")
-    master = pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
+    master = pd.read_csv(root / "data/processed/agricultural_market_master.csv")
     audit = pd.read_csv(root / "data/metadata/conflict_resolution_audit.csv")
     assert master.modal_price.tolist() == [13]
     assert audit.iloc[-1].resolution_status == "Verified Incoming"
@@ -167,7 +167,7 @@ def test_failed_new_file_does_not_replace_previous_master(tmp_path):
     root, raw = _project(tmp_path)
     _write(raw / "valid.csv", [_row()])
     run_managed_pipeline(root, raw, "full")
-    master_path = root / "data/processed/assam_agricultural_master.csv"
+    master_path = root / "data/processed/agricultural_market_master.csv"
     original = master_path.read_bytes()
     pd.DataFrame({"not_a_source_column": ["bad"]}).to_csv(raw / "malformed.csv", index=False)
     with pytest.raises(ValueError, match="essential columns"):
@@ -182,7 +182,7 @@ def test_full_rebuild_keeps_history_when_source_file_disappears(tmp_path):
     run_managed_pipeline(root, raw, "full")
     (raw / "removed.csv").unlink()
     run_managed_pipeline(root, raw, "full")
-    master = pd.read_csv(root / "data/processed/assam_agricultural_master.csv")
+    master = pd.read_csv(root / "data/processed/agricultural_market_master.csv")
     assert len(master) == 2
 
 
